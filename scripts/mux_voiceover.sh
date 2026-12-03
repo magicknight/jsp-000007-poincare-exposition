@@ -9,8 +9,8 @@ fi
 VO_IN="$1"
 EXPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 OUT_DIR="${EXPO_DIR}/build/out"
-FFMPEG="/home/zhihua/work/.tools/ffmpeg/ffmpeg"
-PIPE="/home/zhihua/work/games/tools/cinematics/cinematics_pipeline.py"
+FFMPEG="${FFMPEG:-ffmpeg}"
+PIPE="${CINEMATICS_PIPELINE:-}"
 
 VIDEO_IN="${OUT_DIR}/poincare_exposition_1080p.mp4"
 BED_IN="${OUT_DIR}/bgm_bed.wav"
@@ -26,5 +26,7 @@ fi
   -map 0:v -map "[aout]" -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
   "${FINAL_OUT}"
 
-python3 "${PIPE}" inspect "${FINAL_OUT}" | tee "${EXPO_DIR}/qa/inspect_report_narrated.json"
+if [ -n "${PIPE}" ] && [ -f "${PIPE}" ]; then
+  python3 "${PIPE}" inspect "${FINAL_OUT}" | tee "${EXPO_DIR}/qa/inspect_report_narrated.json"
+fi
 echo "Narrated master ready: ${FINAL_OUT}"

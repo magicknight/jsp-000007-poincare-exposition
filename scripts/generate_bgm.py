@@ -4,11 +4,12 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
-YUE2_TOOLS = Path("/home/zhihua/work/games/tools/yue2_audio")
+YUE2_TOOLS = Path(os.environ.get("YUE2_TOOLS", "./tools/yue2_audio"))
 sys.path.insert(0, str(YUE2_TOOLS.parent))
 
 from yue2_audio.abc_composer import (  # noqa: E402

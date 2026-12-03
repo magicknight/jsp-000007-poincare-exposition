@@ -4,8 +4,8 @@ set -euo pipefail
 EXPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 STAGE="${EXPO_DIR}/build"
 QA_DIR="${EXPO_DIR}/qa"
-PIPE="/home/zhihua/work/games/tools/cinematics/cinematics_pipeline.py"
-FONT_SRC="/home/zhihua/work/games/panzer-diorama-roguelite/assets/fonts"
+PIPE="${CINEMATICS_PIPELINE:-cinematics_pipeline.py}"
+FONT_SRC="${FONT_SRC:-}"
 
 mkdir -p "${STAGE}/fonts" "${STAGE}/media/plates" "${STAGE}/out" "${QA_DIR}"
 
@@ -14,7 +14,7 @@ cp -f "${EXPO_DIR}/video/subs.json" "${STAGE}/subs.json"
 cp -f "${EXPO_DIR}/video/mix.py" "${STAGE}/mix.py"
 
 for font in NotoSerifCJKsc-Bold.otf NotoSansCJKsc-Regular.otf IBMPlexMono-Bold.otf; do
-  if [ -f "${FONT_SRC}/${font}" ] && [ ! -f "${STAGE}/fonts/${font}" ]; then
+  if [ -n "${FONT_SRC}" ] && [ -f "${FONT_SRC}/${font}" ] && [ ! -f "${STAGE}/fonts/${font}" ]; then
     cp -f "${FONT_SRC}/${font}" "${STAGE}/fonts/${font}"
   fi
 done

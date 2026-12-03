@@ -16,7 +16,9 @@ import argparse
 import asyncio
 import json
 import math
+import os
 import re
+import shutil
 import subprocess
 import wave
 from dataclasses import dataclass
@@ -28,7 +30,7 @@ import numpy as np
 EXPO_ROOT = Path(__file__).resolve().parent.parent
 AUDIO_DIR = EXPO_ROOT / "build" / "audio"
 BEATS_ROOT = AUDIO_DIR / "beats"
-FFMPEG = Path("/home/zhihua/work/.tools/ffmpeg/ffmpeg")
+FFMPEG = Path(os.environ.get("FFMPEG") or shutil.which("ffmpeg") or "ffmpeg")
 
 SR = 48000
 TOTAL_SEC = 180.0

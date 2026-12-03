@@ -5,9 +5,9 @@ EXPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 AUDIO_DIR="${EXPO_DIR}/build/audio"
 OUT_DIR="${EXPO_DIR}/build/out"
 QA_DIR="${EXPO_DIR}/qa"
-FFMPEG="/home/zhihua/work/.tools/ffmpeg/ffmpeg"
-FFPROBE="/home/zhihua/work/.tools/ffmpeg/ffprobe"
-PIPE="/home/zhihua/work/games/tools/cinematics/cinematics_pipeline.py"
+FFMPEG="${FFMPEG:-ffmpeg}"
+FFPROBE="${FFPROBE:-ffprobe}"
+PIPE="${CINEMATICS_PIPELINE:-}"
 
 BED_IN="${OUT_DIR}/bgm_bed.wav"
 CLEAN_BASE="${OUT_DIR}/poincare_exposition_1080p_clean_base.mp4"
@@ -41,5 +41,7 @@ echo "=== Muxing subtitle-free 1080p24 YouTube master -> ${YT_OUT} ==="
   -map 0:v -map 1:a -c:v copy -c:a copy -movflags +faststart \
   "${YT_OUT}"
 
-python3 "${PIPE}" inspect "${YT_OUT}" | tee "${QA_DIR}/inspect_report_youtube_clean.json"
+if [ -n "${PIPE}" ] && [ -f "${PIPE}" ]; then
+  python3 "${PIPE}" inspect "${YT_OUT}" | tee "${QA_DIR}/inspect_report_youtube_clean.json"
+fi
 echo "YouTube MLA deliverables ready in ${OUT_DIR}"

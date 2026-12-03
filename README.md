@@ -70,6 +70,8 @@ bash scripts/mux_multilang.sh
 python3 scripts/export_pdf_and_srt.py
 ```
 
+> **Note for external contributors**: Full video/audio regeneration uses optional environment overrides for local helper tools (`FFMPEG`, `FFPROBE`, `CINEMATICS_PIPELINE`, `CINEMATICS_TOOLS_DIR`, `FONT_SRC`, and `YUE2_TOOLS`); the 3D Blender script (`scripts/render_3d_assets.py`), voiceover generator (`edge-tts`), and PDF/SRT exporter (`Playwright` + `pymupdf`) run standalone.
+
 ---
 
 ## Licensing

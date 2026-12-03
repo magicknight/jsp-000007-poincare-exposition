@@ -4,8 +4,8 @@ import os
 import sys
 import numpy as np
 
-SHARED_TOOLS = "/home/zhihua/work/games/tools"
-if SHARED_TOOLS not in sys.path:
+SHARED_TOOLS = os.environ.get("CINEMATICS_TOOLS_DIR", "")
+if SHARED_TOOLS and SHARED_TOOLS not in sys.path:
     sys.path.insert(0, SHARED_TOOLS)
 
 from cinematics.audio_mixer import (  # noqa: E402
