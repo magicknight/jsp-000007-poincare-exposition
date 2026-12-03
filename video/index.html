@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Poincaré Conjecture (JSP-000007) — MathDB Exposition Documentary</title>
+<style>
+  @font-face {
+    font-family: 'DocSerif';
+    src: url('./fonts/NotoSerifCJKsc-Bold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'DocSans';
+    src: url('./fonts/NotoSansCJKsc-Regular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'DocMono';
+    src: url('./fonts/IBMPlexMono-Bold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+  }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #0B1020;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import { clamp, lerp, seg, ss as _ss, eio, eo, ei, spring, TAU } from '/core/lib.js';
+const ss = (a, b, t) => _ss(seg(t, a, b));
+
+const params = new URLSearchParams(location.search);
+const SHOW_SUBS = params.get('subs') !== '0';
+const LANG = ['zh', 'fr'].includes(params.get('lang')) ? params.get('lang') : 'en';
+
+const VW = 1920, VH = 1080;
+const DUR = 180.0;
+window.DUR = DUR;
+
+// Event timeline consumed by mix.py
+window.EV = [
+  { t: 0.05,  type: 'act_open' },
+  { t: 10.80, type: 'lasso_beat' },
+  { t: 28.00, type: 'act_dim' },
+  { t: 39.80, type: 'ricci_beat' },
+  { t: 58.20, type: 'act_perelman' },
+  { t: 69.50, type: 'surgery_start' },
+  { t: 79.80, type: 'surgery_cut' },
+  { t: 94.00, type: 'act_extinction' },
+  { t: 122.00, type: 'act_lean' },
+  { t: 135.50, type: 'lean_code' },
+  { t: 149.20, type: 'axiom_seal' },
+  { t: 160.50, type: 'act_finale' }
+];
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+let SUBS = [];
+const IMGS = {};
+const SEQ = [];
+
+const C_BG = '#0B1020';
+const C_PANEL = 'rgba(13, 21, 43, 0.88)';
+const C_BORDER = 'rgba(76, 212, 255, 0.30)';
+const C_GOLD = '#F4B740';
+const C_CYAN = '#4CD4FF';
+const C_GREEN = '#4FE39C';
+const C_TEXT = '#EBF2FF';
+const C_MUTED = '#9DB0D4';
+
+function activeSubtitle(t) {
+  if (!SHOW_SUBS) return null;
+  for (const s of SUBS) {
+    if (t >= s.t0 && t <= s.t1) {
+      return { id: s.id, text: s[LANG] || s.en };
+    }
+  }
+  return null;
+}
+
+function drawObservatoryBg(ctx, t) {
+  const g = ctx.createRadialGradient(VW * 0.5, VH * 0.42, 60, VW * 0.5, VH * 0.45, 1180);
+  g.addColorStop(0, '#131D3B');
+  g.addColorStop(0.55, '#0D142A');
+  g.addColorStop(1, '#080C18');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, VW, VH);
+
+  // Faint coordinate meridian grid so no frame is ever pure flat black
+  ctx.save();
+  ctx.strokeStyle = 'rgba(76, 212, 255, 0.045)';
+  ctx.lineWidth = 1;
+  const shift = (t * 6) % 80;
+  for (let x = -80 + shift; x < VW + 80; x += 80) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, VH); ctx.stroke();
+  }
+  for (let y = 0; y < VH; y += 80) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(VW, y); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawPlateKenBurns(ctx, img, tLocal, dur, alpha = 1.0, zoomStart = 1.02, zoomEnd = 1.10, dx = 0, dy = 0) {
+  if (!img || alpha <= 0.001) return;
+  const p = clamp(tLocal / Math.max(0.1, dur), 0, 1);
+  const z = lerp(zoomStart, zoomEnd, eio(p));
+  const dw = VW * z;
+  const dh = VH * z;
+  const ox = (VW - dw) * 0.5 + dx * (p - 0.5);
+  const oy = (VH - dh) * 0.5 + dy * (p - 0.5);
+  ctx.save();
+  ctx.globalAlpha = clamp(alpha, 0, 1);
+  ctx.drawImage(img, ox, oy, dw, dh);
+  // Dark vignette edge framing
+  const vg = ctx.createRadialGradient(VW * 0.5, VH * 0.5, 420, VW * 0.5, VH * 0.5, 1080);
+  vg.addColorStop(0, 'rgba(8,12,24,0.08)');
+  vg.addColorStop(1, 'rgba(8,12,24,0.72)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, VW, VH);
+  ctx.restore();
+}
+
+function drawCard(ctx, x, y, w, h, borderCol = C_BORDER, bgCol = C_PANEL, radius = 14) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+  ctx.fillStyle = bgCol;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = borderCol;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawChapterHeader(ctx, actLabel, titleText, alpha = 1.0) {
+  ctx.save();
+  ctx.globalAlpha = clamp(alpha, 0, 1);
+  ctx.fillStyle = C_CYAN;
+  ctx.font = '700 20px DocMono';
+  ctx.fillText(actLabel, 76, 68);
+  ctx.fillStyle = C_TEXT;
+  ctx.font = '700 40px DocSerif';
+  ctx.fillText(titleText, 76, 118);
+  ctx.fillStyle = C_GOLD;
+  ctx.fillRect(76, 134, 140, 3);
+  ctx.restore();
+}
+
+function drawCaptionBar(ctx, text) {
+  if (!text) return;
+  ctx.save();
+  ctx.font = '400 28px DocSans';
+  const lines = [];
+  const words = text.split(' ');
+  // Smart wrap for English or Chinese
+  if (words.length > 4) {
+    let cur = '';
+    for (const w of words) {
+      const test = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(test).width > 1480) {
+        lines.push(cur);
+        cur = w;
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+  } else {
+    let cur = '';
+    for (const ch of text) {
+      const test = cur + ch;
+      if (ctx.measureText(test).width > 1480) {
+        lines.push(cur);
+        cur = ch;
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+  }
+  const boxH = 34 + lines.length * 38;
+  const boxW = Math.min(1600, Math.max(760, ...lines.map(l => ctx.measureText(l).width + 80)));
+  const bx = (VW - boxW) * 0.5;
+  const by = VH - 30 - boxH;
+  ctx.fillStyle = 'rgba(7, 11, 22, 0.86)';
+  ctx.strokeStyle = 'rgba(76, 212, 255, 0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, boxW, boxH, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#F7FAFF';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  lines.forEach((ln, i) => {
+    ctx.fillText(ln, VW * 0.5, by + 32 + i * 38);
+  });
+  ctx.restore();
+}
+
+function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '';
+  let curY = y;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? line + ' ' + words[i] : words[i];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, curY);
+      line = words[i];
+      curY += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+  if (line) {
+    ctx.fillText(line, x, curY);
+    curY += lineHeight;
+  }
+  return curY;
+}
+
+// ---------------------------------------------------------------------------
+// ACT I (0.0 -> 28.0s): 1904 Question, Homology Sphere & Lasso Test
+// ---------------------------------------------------------------------------
+function drawAct1(ctx, t) {
+  if (t < 10.8) {
+    const aIn = ss(0.0, 0.9, t);
+    const aOut = 1.0 - ss(10.0, 10.8, t);
+    drawPlateKenBurns(ctx, IMGS.fig1, t, 10.8, 0.85 * aIn * aOut + 0.15, 1.04, 1.12, -30, -15);
+    const cardA = ss(0.4, 1.4, t) * aOut;
+    ctx.save();
+    ctx.globalAlpha = cardA;
+    drawCard(ctx, 76, 62, 1160, 320, 'rgba(244, 183, 64, 0.45)');
+    ctx.fillStyle = C_GOLD;
+    ctx.font = '700 22px DocMono';
+    ctx.fillText('ACT I · THE 1904 QUESTION · JSP-000007', 112, 112);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 44px DocSerif';
+    ctx.fillText('The Three-Dimensional Poincaré Conjecture', 112, 172);
+    ctx.fillStyle = C_MUTED;
+    ctx.font = '400 26px DocSans';
+    ctx.fillText('From Rubber-Band Loops to 28,773 Lean 4 Proofs', 112, 222);
+
+    // 1900 vs 1904 homology sphere badge
+    ctx.fillStyle = C_CYAN;
+    ctx.font = '700 24px DocMono';
+    ctx.fillText('Σ³ = SO(3) / I :   H₁(Σ³) = 0   yet   |π₁(Σ³)| = |2I| = 120 ≠ 1', 112, 288);
+    ctx.fillStyle = C_TEXT;
+    ctx.font = '400 23px DocSans';
+    drawWrappedText(
+      ctx,
+      'Homology cannot see non-abelian twisting. Simple connectivity (π₁ = 1) is required.',
+      112,
+      336,
+      1080,
+      30
+    );
+    ctx.restore();
+  } else {
+    const tl = t - 10.8;
+    const aIn = ss(10.8, 11.6, t);
+    const aOut = 1.0 - ss(27.2, 28.0, t);
+    drawPlateKenBurns(ctx, IMGS.fig2, tl, 17.2, 0.88 * aIn * aOut + 0.12, 1.0, 1.05, 0, 0);
+    drawChapterHeader(ctx, 'ACT I · FUNDAMENTAL GROUP π₁(M)', 'The Lasso Test: Simply Connected Spaces', aIn * aOut);
+
+    // Left panel: S^2 contractible
+    const c1 = ss(11.4, 12.2, t) * aOut;
+    ctx.save();
+    ctx.globalAlpha = c1;
+    drawCard(ctx, 76, 660, 720, 210, 'rgba(76, 212, 255, 0.5)');
+    ctx.fillStyle = C_CYAN;
+    ctx.font = '700 28px DocMono';
+    ctx.fillText('2-Sphere S² :  π₁(S²) = 0', 108, 712);
+    ctx.fillStyle = C_TEXT;
+    ctx.font = '400 22px DocSans';
+    drawWrappedText(ctx, 'Every closed loop contracts continuously to a point.', 108, 758, 656, 28);
+    ctx.fillStyle = C_GOLD;
+    ctx.font = '700 20px DocMono';
+    ctx.fillText('Poincaré asks (n = 3):  π₁(M³) = 1  ⇒  M³ ≅ S³ ?', 108, 834);
+
+    // Right panel: T^2 non-contractible
+    drawCard(ctx, 1124, 660, 720, 210, 'rgba(244, 183, 64, 0.5)');
+    ctx.fillStyle = C_GOLD;
+    ctx.font = '700 28px DocMono';
+    ctx.fillText('Torus T² :  π₁(T²) ≅ ℤ²', 1156, 712);
+    ctx.fillStyle = C_TEXT;
+    ctx.font = '400 22px DocSans';
+    drawWrappedText(ctx, 'Loops wrapping the tube or central hole cannot shrink.', 1156, 758, 656, 28);
+    ctx.fillStyle = C_MUTED;
+    ctx.font = '700 20px DocMono';
+    ctx.fillText('Topological invariance requires exact homeomorphism.', 1156, 834);
+    ctx.restore();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// ACT II (28.0 -> 58.2s): Dimension Paradox, Moise, Ricci Flow & Hamilton-Ivey
+// ---------------------------------------------------------------------------
+function drawAct2(ctx, t) {
+  const aOut = 1.0 - ss(57.4, 58.2, t);
+  if (t < 40.0) {
+    const aIn = ss(28.0, 28.8, t);
+    const dimOut = 1.0 - ss(39.3, 40.0, t);
+    drawChapterHeader(ctx, 'ACT II · WHY DIMENSION THREE WAS LAST', 'The Dimensional Paradox & Moise Smoothing', aIn * dimOut * aOut);
+
+    const cards = [
+      { t0: 28.3, x: 76,  dim: 'n ≥ 5', yr: '1961 · Stephen Smale', cat: 'DIFF / PL / TOP', col: C_CYAN,
+        line1: 'Room for the Whitney Trick (2 + 2 < 5).',
+        line2: 'Embedded 2-disks cancel intersections; h-cobordism applies.' },
+      { t0: 28.8, x: 680, dim: 'n = 4', yr: '1982 · Michael Freedman', cat: 'TOP ONLY (Smooth open!)', col: C_GOLD,
+        line1: 'Infinite Casson handles replace Whitney disks.',
+        line2: 'Yields topological classification; smooth 4D remains unsolved.' },
+      { t0: 29.3, x: 1284, dim: 'n = 3', yr: '2003 · Grigori Perelman', cat: 'TOP ⇔ DIFF (Moise 1952)', col: C_GREEN,
+        line1: 'Too tight for Whitney disks (2 + 2 > 3).',
+        line2: 'Moise triangulation equips any top-3-manifold with C∞ metric.' }
+    ];
+    for (const c of cards) {
+      const ca = ss(c.t0, c.t0 + 0.6, t) * dimOut * aOut;
+      ctx.save();
+      ctx.globalAlpha = ca;
+      drawCard(ctx, c.x, 220, 560, 420, c.col);
+      ctx.fillStyle = c.col;
+      ctx.font = '700 58px DocMono';
+      ctx.fillText(c.dim, c.x + 36, 304);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 28px DocSerif';
+      ctx.fillText(c.yr, c.x + 36, 360);
+      ctx.fillStyle = C_CYAN;
+      ctx.font = '700 22px DocMono';
+      ctx.fillText(c.cat, c.x + 36, 408);
+      ctx.fillStyle = C_TEXT;
+      ctx.font = '400 22px DocSans';
+      drawWrappedText(ctx, c.line1, c.x + 36, 466, 488, 30);
+      ctx.fillStyle = C_MUTED;
+      drawWrappedText(ctx, c.line2, c.x + 36, 536, 488, 30);
+      ctx.restore();
+    }
+
+    // Bottom Moise bridge bar
+    const ma = ss(31.8, 32.5, t) * dimOut * aOut;
+    ctx.save();
+    ctx.globalAlpha = ma;
+    drawCard(ctx, 76, 685, 1768, 170, 'rgba(79, 227, 156, 0.55)');
+    ctx.fillStyle = C_GREEN;
+    ctx.font = '700 26px DocMono';
+    ctx.fillText('MOISE SMOOTHING BRIDGE (Lean 4: PiecewiseLinear.exists_isManifold_three)', 112, 742);
+    ctx.fillStyle = C_TEXT;
+    ctx.font = '400 25px DocSans';
+    ctx.fillText('Topological 3-Manifold  ⇒  Unique PL Triangulation  ⇒  Smooth C∞ Atlas  ⇒  Riemannian Metric g₀', 112, 798);
+    ctx.restore();
+  } else {
+    const tl = t - 40.0;
+    const aIn = ss(39.7, 40.4, t);
+    drawPlateKenBurns(ctx, IMGS.fig3, tl, 18.2, 0.72 * aIn * aOut + 0.12, 1.0, 1.06, 20, 0);
+    drawChapterHeader(ctx, 'ACT II · HAMILTON RICCI FLOW (1982–1993)', 'Geometry as Heat Diffusion: ∂ₜg = −2 Ric', aIn * aOut);
+
+    // Left: Equation + DeTurck gauge
+    const p1 = ss(40.5, 41.4, t) * aOut;
+    ctx.save();
+    ctx.globalAlpha = p1;
+    drawCard(ctx, 76, 620, 860, 265, 'rgba(244, 183, 64, 0.55)');
+    ctx.fillStyle = C_GOLD;
+    ctx.font = '700 40px DocMono';
+    ctx.fillText('∂ₜ gᵢⱼ = −2 Ricᵢⱼ  ≈  Δ_g gᵢⱼ', 112, 690);
+    ctx.fillStyle = C_TEXT;
+    ctx.font = '400 22px DocSans';
+    drawWrappedText(ctx, 'DeTurck Trick (1983): add Lie derivative L_W g̃ to make PDE strictly parabolic.', 112, 742, 788, 28);
+    ctx.fillStyle = C_CYAN;
+    ctx.font = '700 20px DocMono';
+    ctx.fillText('Hamilton 1982:  Ric(g₀) > 0  ⇒  M³ ≅ S³ / Γ   (Γ = 1 if π₁ = 1)', 112, 810);
+    ctx.fillStyle = C_MUTED;
+    ctx.font = '400 21px DocSans';
+    ctx.fillText('Obstacles for general g₀: neck singularities & collapsed cigar solitons.', 112, 852);
+
+    // Right: Live Hamilton-Ivey pinching plot
+    drawCard(ctx, 980, 620, 864, 265, 'rgba(76, 212, 255, 0.55)');
+    ctx.fillStyle = C_CYAN;
+    ctx.font = '700 24px DocMono';
+    ctx.fillText('HAMILTON–IVEY PINCHING CONE (dim = 3)', 1016, 668);
+
+    const px = 1040, py = 840, pw = 340, ph = 135;
+    ctx.strokeStyle = C_MUTED;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + pw, py); ctx.moveTo(px, py); ctx.lineTo(px, py - ph); ctx.stroke();
+    // Curve R >= (-v)[ln(-v) - 3]
+    ctx.strokeStyle = C_GOLD;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    const prog = clamp((t - 44.0) / 8.0, 0.1, 1.0);
+    for (let i = 0; i <= 60; i++) {
+      const f = (i / 60) * prog;
+      const sx = px + f * (pw - 20);
+      const sy = py - (1 - Math.pow(f, 0.55)) * 18 - f * 105 * (1 - 0.5 * f);
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    ctx.fillStyle = C_TEXT;
+    ctx.font = '400 22px DocSans';
+    ctx.fillText('Blowup: R → +∞ forces', 1420, 730);
+    ctx.fillStyle = C_GOLD;
+    ctx.font = '700 24px DocMono';
+    ctx.fillText('|ν_min| / R → 0  (sec ≥ 0)', 1420, 772);
+    ctx.fillStyle = C_MUTED;
+    ctx.font = '400 21px DocSans';
+    drawWrappedText(ctx, 'Ancient blowups are nonnegatively curved.', 1420, 816, 388, 26);
+    ctx.restore();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// ACT III (58.2 -> 94.0s): Perelman W-Entropy + 72f 3D Neck-Pinch Surgery
+// ---------------------------------------------------------------------------
+function drawAct3(ctx, t) {
+  const aOut = 1.0 - ss(93.2, 94.0, t);
+  if (t < 69.5) {
+    const aIn = ss(58.2, 59.0, t);
+    drawChapterHeader(ctx, 'ACT III · PERELMAN BREAKTHROUGH (2002)', 'W-Entropy Monotonicity & κ-Non-Collapsing', aIn * aOut);
+
+    // Left: W-entropy functional card + live monotonic curve
+    ctx.save();
+    ctx.globalAlpha = aIn * aOut;
+    drawCard(ctx, 76, 190, 910, 660, 'rgba(244, 183, 64, 0.55)');
+    ctx.fillStyle = C_GOLD;
+    ctx.font = '700 26px DocMono';
+    ctx.fillText('PERELMAN W-FUNCTIONAL  (dW/dt ≥ 0)', 112, 246);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 21px DocMono';
+    ctx.fillText('W(g,f,τ) = ∫ [τ(R + |∇f|²) + f − 3] (4πτ)^(-3/2) e^(-f) dV', 112, 302);
+    ctx.fillStyle = C_CYAN;
+    ctx.font = '700 22px DocMono';
+    ctx.fillText('dW/dt = 2τ ∫ |Ric + ∇²f − (1/2τ)g|² u dV  ≥  0', 112, 354);
+
+    // Live animated monotonic curve
+    const gx = 154, gy = 760, gw = 762, gh = 320;
+    ctx.strokeStyle = 'rgba(157, 176, 212, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy - gh); ctx.stroke();
+
+    const p = clamp((t - 59.2) / 8.5, 0.05, 1.0);
+    ctx.strokeStyle = C_GOLD;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const f = (i / 80) * p;
+      const sx = gx + f * gw;
+      const val = 0.15 + 0.72 * (1 - Math.exp(-3.4 * f));
+      const sy = gy - val * (gh - 25);
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    ctx.fillStyle = C_MUTED;
+    ctx.font = '700 20px DocMono';
+    ctx.fillText('Time t', gx + gw - 90, gy + 32);
+    ctx.fillText('W(t)', gx - 50, gy - gh + 10);
+
+    // Right: Kappa-non-collapsing + Cigar ruled out
+    drawCard(ctx, 1024, 190, 820, 310, 'rgba(76, 212, 255, 0.55)');
+    ctx.fillStyle = C_CYAN;
+    ctx.font = '700 26px DocMono';
+    ctx.fillText('κ-NON-COLLAPSING THEOREM', 1060, 246);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 30px DocMono';
+    ctx.fillText('|Rm| ≤ r⁻² on B(x, r)  ⇒  Vol(B) ≥ κ · r³', 1060, 310);
+    ctx.fillStyle = C_TEXT;
+    ctx.font = '400 22px DocSans';
+    drawWrappedText(
+      ctx,
+      'Collapsed cigar soliton Σ_cigar × ℝ violates κ-bound and is eliminated.',
+      1060,
+      368,
+      748,
+      30
+    );
+    ctx.fillStyle = C_GREEN;
+    ctx.font = '700 23px DocMono';
+    ctx.fillText('✓ Every blowup is an ancient κ-solution!', 1060, 452);
+
+    drawCard(ctx, 1024, 530, 820, 320, 'rgba(79, 227, 156, 0.50)');
+    ctx.fillStyle = C_GREEN;
+    ctx.font = '700 26px DocMono';
+    ctx.fillText('CANONICAL NEIGHBORHOODS (3D)', 1060, 586);
+    ctx.fillStyle = C_TEXT;
+    ctx.font = '400 24px DocSans';
+    ctx.fillText('1. ε-Neck:   close to round cylinder S² × (−ε⁻¹, ε⁻¹)', 1060, 648);
+    ctx.fillText('2. ε-Cap:    smooth 3-ball cap B³ closing a neck', 1060, 704);
+    ctx.fillText('3. C-Piece:  compact positive-curvature S³ / Γ', 1060, 760);
+    ctx.fillStyle = C_GOLD;
+    ctx.font = '700 22px DocMono';
+    ctx.fillText('Next: Cutting across ε-necks before blowup!', 1060, 814);
+    ctx.restore();
+  } else {
+    // 72-frame Blender Cycles 3D Animated Surgery Sequence!
+    const tl = t - 69.5;
+    const seqDur = 24.5;
+    const p = clamp(tl / seqDur, 0, 1);
+    const fIdx = Math.min(SEQ.length - 1, Math.floor(p * SEQ.length));
+    const frameImg = SEQ[fIdx];
+    const aIn = ss(69.5, 70.2, t);
+    drawPlateKenBurns(ctx, frameImg, tl, seqDur, aIn * aOut, 1.0, 1.03, 0, 0);
+    drawChapterHeader(ctx, 'ACT III · RICCI FLOW WITH SURGERY (2003)', 'Slicing ε-Necks & Gluing Standard 3-Ball Caps', aIn * aOut);
+
+    // Phase HUD at top-right & bottom-left
+    ctx.save();
+    ctx.globalAlpha = aIn * aOut;
+    let phaseTitle = 'PHASE 1 · NECK PINCHING (R → ∞)';
+    let phaseCol = C_GOLD;
+    let phaseDesc = 'Curvature concentrates inside an ε-neck; κ-non-collapsing keeps geometry round.';
+    if (p >= 0.36 && p < 0.56) {
+      phaseTitle = 'PHASE 2 · PERELMAN SURGERY CUT (S² × I)';
+      phaseCol = C_CYAN;
+      phaseDesc = 'Slice along S² cross-sections, discard singular horn, glue smoothed B³ caps.';
+    } else if (p >= 0.56) {
+      phaseTitle = 'PHASE 3 · POST-SURGERY RELAXATION';
+      phaseCol = C_GREEN;
+      phaseDesc = 'Separated components shrink smoothly while preserving δ(t) surgery threshold.';
+    }
+    drawCard(ctx, 76, 670, 940, 185, phaseCol);
+    ctx.fillStyle = phaseCol;
+    ctx.font = '700 26px DocMono';
+    ctx.fillText(phaseTitle, 112, 718);
+    ctx.fillStyle = C_TEXT;
+    ctx.font = '400 22px DocSans';
+    drawWrappedText(ctx, phaseDesc, 112, 762, 868, 28);
+    ctx.fillStyle = C_MUTED;
+    ctx.font = '700 20px DocMono';
+    ctx.fillText(`Surgery time T₁ · Frame ${fIdx + 1}/${SEQ.length} · Discrete finitely many cuts on [0, T]`, 112, 830);
+    ctx.restore();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// ACT IV (94.0 -> 122.0s): Finite-Time Extinction & Reconstruction M ≅ S^3
+// ---------------------------------------------------------------------------
+function drawAct4(ctx, t) {
+  const tl = t - 94.0;
+  const aIn = ss(94.0, 94.8, t);
+  const aOut = 1.0 - ss(121.2, 122.0, t);
+  drawPlateKenBurns(ctx, IMGS.fig5, tl, 28.0, 0.78 * aIn * aOut + 0.14, 1.0, 1.08, 0, 0);
+  drawChapterHeader(ctx, 'ACT IV · FINITE-TIME EXTINCTION', 'Colding–Minicozzi Sweepout Width W(t) → 0', aIn * aOut);
+
+  ctx.save();
+  ctx.globalAlpha = aIn * aOut;
+
+  // Left: Sweepout width W(t) drop to zero plot
+  drawCard(ctx, 76, 580, 860, 290, 'rgba(76, 212, 255, 0.55)');
+  ctx.fillStyle = C_CYAN;
+  ctx.font = '700 21px DocMono';
+  ctx.fillText('SWEEPOUT WIDTH  W(g(t)) = inf_σ max_s Area(σ(S² × {s}))', 112, 628);
+
+  const px = 128, py = 835, pw = 360, ph = 165;
+  ctx.strokeStyle = C_MUTED; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + pw, py); ctx.moveTo(px, py); ctx.lineTo(px, py - ph); ctx.stroke();
+
+  const prog = clamp((t - 96.0) / 14.0, 0.08, 1.0);
+  ctx.strokeStyle = C_GOLD; ctx.lineWidth = 4;
+  ctx.beginPath();
+  for (let i = 0; i <= 70; i++) {
+    const f = (i / 70) * prog;
+    const sx = px + f * (pw - 35);
+    const val = Math.max(0, 1.0 - Math.pow(f, 1.25));
+    const sy = py - val * (ph - 25);
+    if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+
+  // Extinction marker
+  if (prog > 0.92) {
+    const ex = px + (pw - 35);
+    ctx.fillStyle = C_GREEN;
+    ctx.beginPath(); ctx.arc(ex, py, 8, 0, TAU); ctx.fill();
+    ctx.save();
+    ctx.font = '700 20px DocMono';
+    ctx.textAlign = 'right';
+    ctx.fillText('T_ext < ∞  ⇒  ∅', ex - 16, py - 24);
+    ctx.restore();
+  }
+
+  ctx.fillStyle = C_TEXT;
+  ctx.font = '400 21px DocSans';
+  ctx.fillText('Gauss–Bonnet −4π drift:', 550, 695);
+  ctx.fillStyle = C_GOLD;
+  ctx.font = '700 20px DocMono';
+  ctx.fillText('d⁺W/dt ≤ −4π + O(W/(t+¼))', 550, 738);
+  ctx.fillStyle = C_MUTED;
+  ctx.font = '400 20px DocSans';
+  drawWrappedText(ctx, 'Surgeries only decrease W(t). Flow vanishes in finite time!', 550, 784, 355, 28);
+
+  // Right: Backward reconstruction
+  drawCard(ctx, 980, 580, 864, 290, 'rgba(79, 227, 156, 0.55)');
+  ctx.fillStyle = C_GREEN;
+  ctx.font = '700 23px DocMono';
+  ctx.fillText('BACKWARD SURGERY RECONSTRUCTION', 1016, 628);
+  ctx.fillStyle = C_TEXT;
+  ctx.font = '400 23px DocSans';
+  ctx.fillText('Terminal empty manifold ∅  (after finite surgeries)', 1016, 690);
+  ctx.fillText('⇒  M³ ≅ (S³/Γ₁) # (S³/Γ₂) # ⋯ # (S³/Γ_k)', 1016, 740);
+  ctx.fillStyle = C_GOLD;
+  ctx.font = '700 23px DocMono';
+  ctx.fillText('π₁(M³) = 1  ⇒  every Γ_j = 1  ⇒  M³ ≅ S³', 1016, 798);
+  ctx.fillStyle = C_MUTED;
+  ctx.font = '400 20px DocSans';
+  ctx.fillText('Q.E.D. (Perelman 2003; Kleiner–Lott, Morgan–Tian 2006)', 1016, 845);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
+// ACT V (122.0 -> 160.5s): 2026 Lean 4 Formalization (28,773 files)
+// ---------------------------------------------------------------------------
+function drawAct5(ctx, t) {
+  const tl = t - 122.0;
+  const aIn = ss(122.0, 122.8, t);
+  const aOut = 1.0 - ss(159.6, 160.5, t);
+  drawPlateKenBurns(ctx, IMGS.fig6, tl, 38.5, 0.65 * aIn * aOut + 0.14, 1.0, 1.06, -15, 0);
+  drawChapterHeader(ctx, 'ACT V · THE 2026 LEAN 4 FORMALIZATION (arXiv:2609.33842)', 'Qin · Liao · Khaitan · Chow — 28,773 Machine-Checked Files', aIn * aOut);
+
+  if (t < 135.5) {
+    // Bar chart of 28,773 .lean files
+    const prog = clamp((t - 123.0) / 5.0, 0.05, 1.0);
+    ctx.save();
+    ctx.globalAlpha = aIn * aOut;
+    drawCard(ctx, 76, 185, 1020, 685, 'rgba(76, 212, 255, 0.55)');
+    ctx.fillStyle = C_CYAN;
+    ctx.font = '700 26px DocMono';
+    ctx.fillText('qinz1yang/differential-geometry (v0.1.5 preview · Lean v4.35.0-rc3)', 112, 236);
+    ctx.fillStyle = C_MUTED;
+    ctx.font = '400 21px DocSans';
+    ctx.fillText('Upstream: 28,773 .lean files · MathDB fork: liao9yuan@9f65eaf9 (v0.1.3, 14,234 modules)', 112, 276);
+
+    const bars = [
+      { label: 'Geometry/Flow (Ricci, Ivey, Shi, Harnack, Surgery)', n: 7633, col: C_GOLD },
+      { label: 'PiecewiseLinear (Moise 1952 Smoothing)', n: 2804, col: C_GREEN },
+      { label: 'Topology/ThreeManifold (Poincare.lean)', n: 2021, col: C_CYAN },
+      { label: 'Geometry/Collapse (Gromov–Hausdorff)', n: 1981, col: '#7EB6FF' },
+      { label: 'Metric & Comparison (Bonnet–Myers, etc.)', n: 2411, col: '#9B8CFF' },
+      { label: 'Parabolic / Spectral / Sobolev / Elliptic', n: 2925, col: '#56E3C6' },
+      { label: 'MinimalSurface (Sweepout Width Evolution)', n: 405,  col: '#FF9E6D' },
+    ];
+    bars.forEach((b, i) => {
+      const y = 335 + i * 74;
+      ctx.fillStyle = C_TEXT;
+      ctx.font = '400 21px DocSans';
+      ctx.fillText(b.label, 112, y);
+      const maxW = 760;
+      const bw = Math.max(12, (b.n / 7633) * maxW * eio(prog));
+      ctx.fillStyle = 'rgba(255,255,255,0.07)';
+      ctx.fillRect(112, y + 12, maxW, 24);
+      ctx.fillStyle = b.col;
+      ctx.fillRect(112, y + 12, bw, 24);
+      ctx.fillStyle = b.col;
+      ctx.font = '700 21px DocMono';
+      ctx.fillText(`${b.n.toLocaleString()} files`, 112 + bw + 14, y + 31);
+    });
+    ctx.restore();
+  } else {
+    // Real Poincare.lean 5-step walkthrough + #print axioms badge
+    ctx.save();
+    ctx.globalAlpha = aIn * aOut;
+    drawCard(ctx, 76, 185, 1180, 685, 'rgba(244, 183, 64, 0.55)');
+    ctx.fillStyle = C_GOLD;
+    ctx.font = '700 24px DocMono';
+    ctx.fillText('DifferentialGeometry/Topology/ThreeManifold/Poincare.lean', 112, 236);
+
+    const codeLines = [
+      { txt: 'theorem smooth_poincare_conjecture (M : Type u) ... [SimplyConnectedSpace M] :', col: C_CYAN, s: 136.0 },
+      { txt: '    Nonempty (M ≃ₘ⟮𝓡 3, 𝓡 3⟯ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) := by', col: C_CYAN, s: 136.0 },
+      { txt: '  -- Step 1: Equip smooth 3-manifold M with a smooth Riemannian metric g', col: C_MUTED, s: 137.0 },
+      { txt: '  obtain ⟨g⟩ := Geometry.nonempty_smoothRiemannianMetric (I := 𝓡 3) (M := M)', col: C_TEXT, s: 137.0 },
+      { txt: '  -- Step 2: Simple connectivity forces orientability (π₁ = 1)', col: C_MUTED, s: 139.5 },
+      { txt: '  obtain ⟨o⟩ := Manifold.exists_manifoldOrientation_of_simply_connected ...', col: C_TEXT, s: 139.5 },
+      { txt: '  -- Step 3: Controlled Ricci flow with surgery reaches finite-time extinction', col: C_MUTED, s: 142.0 },
+      { txt: '  obtain ⟨W⟩ := PDE.RicciFlow.Surgery.exists_poincare_controlled_extinction ... g', col: C_GOLD, s: 142.0 },
+      { txt: '  -- Step 4: Backward reconstruction yields smooth diffeomorphism M ≃ₘ S³', col: C_MUTED, s: 144.5 },
+      { txt: '  exact W.nonempty_diffeomorph_sphere', col: C_GREEN, s: 144.5 },
+      { txt: '', col: C_TEXT, s: 146.5 },
+      { txt: 'theorem poincare_conjecture (M : Type u) ... [SimplyConnectedSpace M] :', col: C_CYAN, s: 146.5 },
+      { txt: '    Nonempty (M ≃ₜ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) := by', col: C_CYAN, s: 146.5 },
+      { txt: '  -- Step 5: Moise smoothing lifts topological M to C∞, then apply smooth case', col: C_MUTED, s: 146.5 },
+      { txt: '  obtain ⟨C, hC⟩ := PiecewiseLinear.exists_isManifold_three (M := M)', col: C_GOLD, s: 146.5 },
+      { txt: '  obtain ⟨f⟩ := smooth_poincare_conjecture M; exact ⟨f.toHomeomorph⟩', col: C_GREEN, s: 146.5 },
+    ];
+    codeLines.forEach((cl, i) => {
+      const la = ss(cl.s, cl.s + 0.6, t);
+      if (la > 0.02 && cl.txt) {
+        ctx.save();
+        ctx.globalAlpha = aIn * aOut * la;
+        ctx.fillStyle = cl.col;
+        ctx.font = '700 20px DocMono';
+        ctx.fillText(cl.txt, 112, 294 + i * 33);
+        ctx.restore();
+      }
+    });
+
+    // Axiom audit card on the right
+    const axA = ss(149.2, 150.2, t) * aOut;
+    ctx.save();
+    ctx.globalAlpha = axA;
+    drawCard(ctx, 1290, 185, 554, 490, 'rgba(79, 227, 156, 0.70)');
+    ctx.fillStyle = C_GREEN;
+    ctx.font = '700 26px DocMono';
+    ctx.fillText('KERNEL AXIOM AUDIT', 1324, 240);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 21px DocMono';
+    ctx.fillText('#print axioms poincare_conjecture', 1324, 296);
+    ctx.fillStyle = C_GREEN;
+    ctx.font = '700 24px DocMono';
+    ctx.fillText('✓  propext', 1344, 366);
+    ctx.fillText('✓  Classical.choice', 1344, 414);
+    ctx.fillText('✓  Quot.sound', 1344, 462);
+    ctx.fillStyle = C_GOLD;
+    ctx.font = '700 22px DocMono';
+    ctx.fillText('0 sorryAx  ·  0 ad-hoc axioms', 1324, 528);
+    ctx.fillStyle = C_CYAN;
+    ctx.font = '400 19px DocSans';
+    ctx.fillText('MathDB #316224: liao9yuan@9f65eaf9 (Lean v4.33.1)', 1324, 578);
+    ctx.fillStyle = C_MUTED;
+    ctx.font = '400 18px DocSans';
+    ctx.fillText('Verified 2026-11-11 · Definitions human-checked', 1324, 616);
+    ctx.restore();
+    ctx.restore();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// ACT VI (160.5 -> 180.0s): Award Recognition & Finale
+// ---------------------------------------------------------------------------
+function drawAct6(ctx, t) {
+  const tl = t - 160.5;
+  const aIn = ss(160.5, 161.4, t);
+  drawPlateKenBurns(ctx, IMGS.fig1, tl, 19.5, 0.85 * aIn + 0.12, 1.05, 1.00, 15, 0);
+
+  ctx.save();
+  ctx.globalAlpha = aIn;
+  drawCard(ctx, 210, 160, 1500, 560, 'rgba(244, 183, 64, 0.55)');
+  ctx.fillStyle = C_GOLD;
+  ctx.font = '700 24px DocMono';
+  ctx.fillText('THE JUSTIN SUN PRIZE × MATHDB · INAUGURAL AWARD (2026-11-25)', 260, 224);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 46px DocSerif';
+  ctx.fillText('A Century-Old Riddle, Kernel-Verified in Lean 4', 260, 292);
+
+  ctx.fillStyle = C_CYAN;
+  ctx.font = '700 24px DocMono';
+  ctx.fillText('1904  Henri Poincaré            →  Poses π₁(M³) = 1  ⇒  M³ ≅ S³', 260, 380);
+  ctx.fillText('1982  Richard Hamilton          →  Ricci Flow  ∂ₜg = −2 Ric', 260, 426);
+  ctx.fillText('2003  Grigori Perelman          →  W-Entropy, Surgery, & Finite Extinction', 260, 472);
+  ctx.fillText('2026  Qin · Liao · Khaitan · Chow →  Lean 4 Proof · Zero Sorry (MathDB Verified)', 260, 518);
+
+  ctx.fillStyle = C_MUTED;
+  ctx.font = '400 22px DocSans';
+  ctx.fillText('JSP-000007 · MathDB #316224 · arXiv:2609.33842 · liao9yuan@9f65eaf9', 260, 608);
+  ctx.fillStyle = C_GOLD;
+  ctx.font = '700 24px DocMono';
+  ctx.fillText('QUOD ERAT DEMONSTRANDUM', 260, 668);
+  ctx.restore();
+}
+
+window.render = function(t) {
+  ctx.clearRect(0, 0, VW, VH);
+  drawObservatoryBg(ctx, t);
+
+  if (t < 28.0) {
+    drawAct1(ctx, t);
+  } else if (t < 58.2) {
+    drawAct2(ctx, t);
+  } else if (t < 94.0) {
+    drawAct3(ctx, t);
+  } else if (t < 122.0) {
+    drawAct4(ctx, t);
+  } else if (t < 160.5) {
+    drawAct5(ctx, t);
+  } else {
+    drawAct6(ctx, t);
+  }
+
+  const sub = activeSubtitle(t);
+  if (sub) drawCaptionBar(ctx, sub.text);
+};
+
+window.TEXTS = function(t) {
+  const W = window.innerWidth, H = window.innerHeight;
+  const scale = Math.min(W / VW, H / VH);
+  const ox = (W - VW * scale) * 0.5;
+  const oy = (H - VH * scale) * 0.5;
+  const box = (id, text, x0, y0, x1, y1, pass = false) => ({
+    id, text,
+    x0: ox + x0 * scale, y0: oy + y0 * scale,
+    x1: ox + x1 * scale, y1: oy + y1 * scale,
+    ...(pass ? { pass: true } : {})
+  });
+  const out = [];
+
+  if (t >= 0.45 && t < 10.7) {
+    out.push(box('act1_title', 'The Three-Dimensional Poincaré Conjecture', 112, 130, 1180, 195, false));
+    out.push(box('act1_sub', 'From Rubber-Band Loops to 28,773 Lean 4 Proofs', 112, 198, 1180, 240, false));
+    out.push(box('act1_hom', 'Homology cannot see non-abelian twisting. Simple connectivity is required.', 112, 310, 1180, 368, false));
+  }
+  if (t >= 11.4 && t < 27.2) {
+    out.push(box('act1_s2', '2-Sphere S² : π₁(S²) = 0', 108, 685, 760, 735, false));
+    out.push(box('act1_t2', 'Torus T² : π₁(T²) ≅ ℤ²', 1156, 685, 1810, 735, false));
+  }
+  if (t >= 28.6 && t < 39.8) {
+    out.push(box('act2_smale', '1961 · Stephen Smale — Whitney Trick (2 + 2 < 5)', 76, 330, 620, 500, false));
+    out.push(box('act2_free', '1982 · Michael Freedman — Casson handles (TOP only)', 680, 330, 1220, 500, false));
+    out.push(box('act2_per', '2003 · Grigori Perelman — Ricci flow + Moise', 1284, 330, 1820, 500, false));
+  }
+  if (t >= 40.6 && t < 57.5) {
+    out.push(box('act2_ricci', '∂ₜ gᵢⱼ = −2 Ricᵢⱼ  ≈  Δ_g gᵢⱼ', 112, 650, 750, 710, false));
+    out.push(box('act2_ivey', 'Hamilton-Ivey: |ν_min| / R → 0 (sec ≥ 0)', 1016, 650, 1780, 800, false));
+  }
+  if (t >= 58.8 && t < 69.0) {
+    out.push(box('act3_w', 'dW/dt = 2τ ∫ |Ric + ∇²f − (1/2τ)g|² u dV ≥ 0', 112, 320, 950, 375, false));
+    out.push(box('act3_kap', '|Rm| ≤ r⁻² on B(x, r) ⇒ Vol(B) ≥ κ r³', 1060, 280, 1800, 340, false));
+  }
+  if (t >= 70.0 && t < 93.2) {
+    out.push(box('act3_surg', 'Ricci Flow with Surgery: Slicing ε-Necks & Gluing B³ Caps', 112, 700, 960, 800, false));
+  }
+  if (t >= 94.6 && t < 121.2) {
+    out.push(box('act4_ext', 'Finite-time extinction W(t) → 0 forces M³ ≅ S³', 1016, 650, 1800, 820, false));
+  }
+  if (t >= 122.6 && t < 135.2) {
+    out.push(box('act5_bar', 'Upstream: 28,773 .lean files · MathDB fork: liao9yuan@9f65eaf9 (v0.1.3)', 112, 240, 1020, 290, false));
+  }
+  if (t >= 136.0 && t < 159.5) {
+    out.push(box('act5_code', 'Poincare.lean: Moise smoothing + controlled extinction => S³', 112, 290, 1120, 780, false));
+  }
+  if (t >= 149.4 && t < 159.5) {
+    out.push(box('act5_ax', 'propext, Classical.choice, Quot.sound (0 sorryAx)', 1324, 340, 1820, 560, false));
+  }
+  if (t >= 161.2 && t <= 179.0) {
+    out.push(box('act6_fin', 'A Century-Old Riddle, Kernel-Verified in Lean 4', 260, 250, 1520, 320, false));
+  }
+
+  const sub = activeSubtitle(t);
+  if (sub) {
+    out.push(box('sub_' + sub.id, sub.text, 180, VH - 140, 1740, VH - 30, false));
+  }
+  return out;
+};
+
+function loadImg(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Failed to load ' + src));
+    img.src = src;
+  });
+}
+
+async function init() {
+  canvas.width = VW;
+  canvas.height = VH;
+  SUBS = await fetch('./subs.json').then(r => r.json());
+  await Promise.all([
+    document.fonts.load('700 40px DocSerif'),
+    document.fonts.load('400 26px DocSans'),
+    document.fonts.load('700 24px DocMono'),
+  ]);
+  await document.fonts.ready;
+
+  const [fig1, fig2, fig3, fig4, fig5, fig6] = await Promise.all([
+    loadImg('./media/plates/fig1_hopf_s3.png'),
+    loadImg('./media/plates/fig2_lasso_test.png'),
+    loadImg('./media/plates/fig3_ricci_smoothing.png'),
+    loadImg('./media/plates/fig4_neck_pinch_surgery.png'),
+    loadImg('./media/plates/fig5_extinction_spheres.png'),
+    loadImg('./media/plates/fig6_lean_crystal_tower.png'),
+  ]);
+  Object.assign(IMGS, { fig1, fig2, fig3, fig4, fig5, fig6 });
+
+  const seqFrames = await Promise.all(
+    Array.from({ length: 72 }, (_, i) =>
+      loadImg(`./media/surgery_seq/f_${String(i + 1).padStart(4, '0')}.jpg`)
+    )
+  );
+  SEQ.push(...seqFrames);
+
+  window.READY = true;
+  window.render(0);
+}
+
+init().catch(err => {
+  console.error(err);
+  window.__initError = String(err);
+});
+</script>
+</body>
+</html>

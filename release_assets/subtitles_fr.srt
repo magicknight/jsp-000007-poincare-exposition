@@ -1,0 +1,59 @@
+1
+00:00:00,600 --> 00:00:10,600
+1904. Henri Poincaré construit une variété ayant l'homologie de S³, mais un groupe fondamental d'ordre 120.
+
+2
+00:00:11,000 --> 00:00:21,200
+Sur la sphère S², tout lasso se contracte en un point ; sur un tore, les boucles restent bloquées.
+
+3
+00:00:21,500 --> 00:00:28,000
+Poincaré demande : si toute boucle d'une 3-variété fermée se contracte, est-elle S³ ?
+
+4
+00:00:28,500 --> 00:00:40,000
+Paradoxalement, la dimension ≥5 tomba en 1961 et la 4D topologique en 1982 — laissant la dimension 3 en dernier.
+
+5
+00:00:40,400 --> 00:00:50,600
+Richard Hamilton change la géométrie en diffusion thermique : le flot de Ricci lisse les bosses de courbure.
+
+6
+00:00:50,900 --> 00:00:58,000
+Avec la jauge de DeTurck, Hamilton–Ivey impose aux limites d'explosion une courbure positive ou nulle.
+
+7
+00:00:58,800 --> 00:01:09,500
+En 2002, Grigori Perelman découvre l'entropie W monotone, excluant à jamais les singularités cigares.
+
+8
+00:01:10,000 --> 00:01:21,500
+Lorsqu'un ε-col se pince, le flot de Ricci avec chirurgie sectionne le col et greffe des calottes sphériques lisses.
+
+9
+00:01:22,000 --> 00:01:34,000
+Les pièces séparées se relaxent vers une courbure positive constante tout en préservant le κ-non-effondrement.
+
+10
+00:01:34,600 --> 00:01:48,000
+Pour les variétés simplement connexes, la largeur W(t) de Colding–Minicozzi décroît sous un terme de Gauss–Bonnet -4π.
+
+11
+00:01:48,600 --> 00:02:02,000
+En temps fini, W(t) atteint zéro et le flot s'éteint. Remonter un nombre fini de chirurgies S² prouve M ≅ S³.
+
+12
+00:02:02,600 --> 00:02:15,500
+À l'automne 2026, Qin, Liao, Khaitan et Chow formalisent toute la preuve en Lean 4, jusqu'à 28 773 fichiers en v0.1.5.
+
+13
+00:02:16,000 --> 00:02:29,000
+Poincare.lean relie lissage de Moise et extinction contrôlée à S³, et le fork MathDB (9f65eaf9) prouve la cible d'homotopie.
+
+14
+00:02:29,500 --> 00:02:40,500
+Le noyau Lean vérifie zéro sorry avec propext, Classical.choice et Quot.sound, aux côtés de définitions géométriques auditées.
+
+15
+00:02:41,200 --> 00:02:59,000
+Le 25 novembre 2026, ce projet remporte le prix pilote Justin Sun Prize × MathDB — une énigme centenaire certifiée par noyau.

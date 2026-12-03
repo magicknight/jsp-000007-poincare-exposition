@@ -1,0 +1,122 @@
+[
+  {
+    "id": "c1",
+    "t0": 0.6,
+    "t1": 10.6,
+    "en": "1904. Henri Poincaré constructed a manifold with the homology of S³—yet its fundamental group was order 120.",
+    "zh": "1904年，庞加莱构造出与三维球同调相同但基本群为120阶的空间。",
+    "fr": "1904. Henri Poincaré construit une variété ayant l'homologie de S³, mais un groupe fondamental d'ordre 120."
+  },
+  {
+    "id": "c2",
+    "t0": 11.0,
+    "t1": 21.2,
+    "en": "On a sphere S², any lasso shrinks to a point; on a torus, loops catch around the central hole.",
+    "zh": "球面S²上的套索可缩成一点；而环面套索会被孔洞卡住。",
+    "fr": "Sur la sphère S², tout lasso se contracte en un point ; sur un tore, les boucles restent bloquées."
+  },
+  {
+    "id": "c3",
+    "t0": 21.5,
+    "t1": 28.0,
+    "en": "Poincaré asked: if every loop in a closed 3-manifold contracts, must it be S³?",
+    "zh": "庞加莱问：封闭3-流形若任意套索可缩，必为S³吗？",
+    "fr": "Poincaré demande : si toute boucle d'une 3-variété fermée se contracte, est-elle S³ ?"
+  },
+  {
+    "id": "c4",
+    "t0": 28.5,
+    "t1": 40.0,
+    "en": "Paradoxically, dimensions five and above fell in 1961, and dimension four fell topologically in 1982—leaving dimension three last.",
+    "zh": "吊诡的是，五维及以上于1961年率先告破，四维拓扑版也在1982年解决——唯独三维卡了将近一个世纪。",
+    "fr": "Paradoxalement, la dimension ≥5 tomba en 1961 et la 4D topologique en 1982 — laissant la dimension 3 en dernier."
+  },
+  {
+    "id": "c5",
+    "t0": 40.4,
+    "t1": 50.6,
+    "en": "Richard Hamilton turned geometry into heat diffusion: Ricci flow smoothes curvature bumps.",
+    "zh": "汉密尔顿将几何化为热扩散：里奇流能迅速抹平空间凹凸。",
+    "fr": "Richard Hamilton change la géométrie en diffusion thermique : le flot de Ricci lisse les bosses de courbure."
+  },
+  {
+    "id": "c6",
+    "t0": 50.9,
+    "t1": 58.0,
+    "en": "With DeTurck gauge-fixing, Hamilton–Ivey pinching forces blowup limits nonnegatively curved.",
+    "zh": "DeTurck规范下，Hamilton–Ivey估计迫使极限非负曲率。",
+    "fr": "Avec la jauge de DeTurck, Hamilton–Ivey impose aux limites d'explosion une courbure positive ou nulle."
+  },
+  {
+    "id": "c7",
+    "t0": 58.8,
+    "t1": 69.5,
+    "en": "In 2002, Grigori Perelman discovered the monotonic W-entropy functional, ruling out collapsed cigar singularities forever.",
+    "zh": "2002年，佩雷尔曼发现单调递增的 W-熵泛函，证明非坍缩定理，彻底排除了雪茄奇点威胁。",
+    "fr": "En 2002, Grigori Perelman découvre l'entropie W monotone, excluant à jamais les singularités cigares."
+  },
+  {
+    "id": "c8",
+    "t0": 70.0,
+    "t1": 81.5,
+    "en": "When a thin epsilon-neck pinches toward infinite curvature, Ricci flow with surgery slices the neck and glues in smooth 3-ball caps.",
+    "zh": "当细长颈部曲率趋于无穷时，带手术的里奇流精准切除颈部并缝合标准三维球帽。",
+    "fr": "Lorsqu'un ε-col se pince, le flot de Ricci avec chirurgie sectionne le col et greffe des calottes sphériques lisses."
+  },
+  {
+    "id": "c9",
+    "t0": 82.0,
+    "t1": 94.0,
+    "en": "Separated spherical pieces relax toward constant positive curvature while preserving kappa-non-collapsing across every cut.",
+    "zh": "切开后的各连通分支继续向标准圆球演化，同时在每次手术后保持 κ-非坍缩性。",
+    "fr": "Les pièces séparées se relaxent vers une courbure positive constante tout en préservant le κ-non-effondrement."
+  },
+  {
+    "id": "c10",
+    "t0": 94.6,
+    "t1": 108.0,
+    "en": "For simply connected manifolds, the Colding–Minicozzi sweepout width W(t) drops strictly under a -4π Gauss–Bonnet drift.",
+    "zh": "对单连通三维流形而言，扫掠宽度 W(t) 受高斯–博内 -4π 项驱动持续加速下降。",
+    "fr": "Pour les variétés simplement connexes, la largeur W(t) de Colding–Minicozzi décroît sous un terme de Gauss–Bonnet -4π."
+  },
+  {
+    "id": "c11",
+    "t0": 108.6,
+    "t1": 122.0,
+    "en": "In finite time, W(t) reaches zero and the flow vanishes completely. Reversing finitely many S² surgeries proves M ≅ S³.",
+    "zh": "有限时间内 W(t) 跌至零，流形彻底熄灭为空集；逆推有限次球面手术即证 M 同胚于 S³。",
+    "fr": "En temps fini, W(t) atteint zéro et le flot s'éteint. Remonter un nombre fini de chirurgies S² prouve M ≅ S³."
+  },
+  {
+    "id": "c12",
+    "t0": 122.6,
+    "t1": 135.5,
+    "en": "In autumn 2026, Qin, Liao, Khaitan, and Chow formalized the full proof in Lean 4, growing from v0.1.3 to 28,773 files in v0.1.5.",
+    "zh": "2026年秋，Qin、Liao、Khaitan 与 Chow 在 Lean 4 完成全套形式化，从 v0.1.3 扩展至 v0.1.5 的 28,773 个源码文件。",
+    "fr": "À l'automne 2026, Qin, Liao, Khaitan et Chow formalisent toute la preuve en Lean 4, jusqu'à 28 773 fichiers en v0.1.5."
+  },
+  {
+    "id": "c13",
+    "t0": 136.0,
+    "t1": 149.0,
+    "en": "Poincare.lean bridges Moise smoothing and controlled extinction to S³, while MathDB's verified fork (9f65eaf9) proves the frozen homotopy-sphere target.",
+    "zh": "Poincare.lean 将 Moise 光滑化与可控熄灭桥接至 S³，而 MathDB 认证分支（9f65eaf9）直接证明了冻结的同伦球面命题。",
+    "fr": "Poincare.lean relie lissage de Moise et extinction contrôlée à S³, et le fork MathDB (9f65eaf9) prouve la cible d'homotopie."
+  },
+  {
+    "id": "c14",
+    "t0": 149.5,
+    "t1": 160.5,
+    "en": "Lean's kernel checks zero sorry using only propext, Classical.choice, and Quot.sound, alongside human-audited geometric definitions.",
+    "zh": "经 Lean 内核校验零 sorry，仅依赖 propext、Classical.choice 与 Quot.sound 三条标准公理（几何定义经人工核对）。",
+    "fr": "Le noyau Lean vérifie zéro sorry avec propext, Classical.choice et Quot.sound, aux côtés de définitions géométriques auditées."
+  },
+  {
+    "id": "c15",
+    "t0": 161.2,
+    "t1": 179.0,
+    "en": "On November 25, 2026, this formalization earned the inaugural Justin Sun Prize × MathDB award—a century-old riddle now kernel-verified.",
+    "zh": "2026年11月25日，该形式化工程斩获首届孙宇晨奖 × MathDB 奖项——百年拓扑难题从此获机器内核严格验证。",
+    "fr": "Le 25 novembre 2026, ce projet remporte le prix pilote Justin Sun Prize × MathDB — une énigme centenaire certifiée par noyau."
+  }
+]

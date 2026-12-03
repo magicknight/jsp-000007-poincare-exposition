@@ -1,0 +1,479 @@
+<!-- 简体中文版解析网页：与 ESSAY.zh.md 及英文主版 essay.html 1:1 严格对齐。使用相对路径 figures/*.png 与 CDN MathJax 3。 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>三维庞加莱猜想及其 2026 年 Lean 4 形式化证明（JSP-000007 专题解析）</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #11182d;
+    --border: #233052;
+    --text: #e6ecf8;
+    --muted: #9eb0d1;
+    --accent: #f4b740;
+    --cyan: #4cd4ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Serif CJK SC", "LXGW Neo ZhiSong", Georgia, "Times New Roman", serif;
+    line-height: 1.76;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 28px 96px;
+  }
+  .lang-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-family: "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+    font-size: 0.85rem;
+  }
+  .lang-switcher span.lbl {
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .lang-switcher a {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .lang-switcher a:hover {
+    border-color: var(--cyan);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .lang-switcher a.active {
+    border-color: var(--accent);
+    background: rgba(244, 183, 64, 0.14);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .meta-badge {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    background: rgba(76, 212, 255, 0.10);
+    border: 1px solid rgba(76, 212, 255, 0.35);
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-family: "Noto Serif CJK SC", "LXGW Neo ZhiSong", Georgia, serif;
+    font-size: 2.08rem;
+    line-height: 1.28;
+    margin: 0 0 18px;
+    color: #ffffff;
+  }
+  .subtitle-meta {
+    font-family: "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+    font-size: 0.92rem;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin-bottom: 34px;
+  }
+  h2 {
+    font-family: "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+    font-size: 1.44rem;
+    color: var(--accent);
+    margin-top: 46px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-family: "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+    font-size: 1.13rem;
+    color: var(--cyan);
+    margin-top: 28px;
+  }
+  p { margin: 14px 0; }
+  ul, ol { margin: 12px 0; padding-left: 24px; }
+  li { margin: 8px 0; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  figure {
+    margin: 28px 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    font-family: "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+    font-size: 0.88rem;
+    color: var(--muted);
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+  }
+  blockquote {
+    margin: 22px 0;
+    padding: 16px 20px;
+    background: rgba(244, 183, 64, 0.08);
+    border-left: 4px solid var(--accent);
+    border-radius: 4px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 22px 0;
+    font-family: "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+    font-size: 0.90rem;
+  }
+  th, td {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #16213e;
+    color: var(--accent);
+  }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  pre {
+    background: #070b16;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: #dbe7ff;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+    color: #9be8ff;
+  }
+  @media print {
+    .lang-switcher { display: none; }
+    body { background: #ffffff; color: #111111; font-size: 9.6pt; line-height: 1.62; }
+    .wrap { padding: 4px 4px 10px; max-width: 100%; }
+    .subtitle-meta, figure, pre { background: #f8f9fb; border-color: #cccccc; color: #111111; }
+    figcaption, .subtitle-meta { color: #333333; }
+    .meta-badge { color: #1b3a6b; background: #eef1f7; border-color: #9aa7bd; }
+    blockquote { background: #f8f5ec; color: #111111; border-left-color: #b57a00; }
+    h2 { margin-top: 24px; }
+    figure { margin: 16px 0; }
+    li { margin: 5px 0; }
+    h1, h2, h3 { color: #111111; break-after: avoid; }
+    th { background: #eef1f7; color: #111111; }
+    code { color: #003366; }
+    a { color: #0044aa; }
+    figure, pre, table { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="lang-switcher" aria-label="语言切换">
+    <span class="lbl">语言 / Language：</span>
+    <a href="essay.html">English</a>
+    <a class="active" href="essay.zh.html">简体中文</a>
+    <a href="essay.fr.html">Français</a>
+  </nav>
+  <div class="meta-badge">JSP-000007 · MATHDB #316224 · 专题解析（简体中文）</div>
+  <h1>从橡皮筋套索到 28,773 个机器核验文件：三维庞加莱猜想及其 2026 年 Lean 4 形式化证明</h1>
+  <div class="subtitle-meta">
+    <strong>问题编号：</strong>三维庞加莱猜想（<a href="https://github.com/TheJustinSunPrize/awards/blob/main/problems/catalog-0001-0100.md#JSP-000007">JSP-000007</a> · <a href="https://mathdb.com/p/316224/poincare-conjecture">MathDB #316224</a>）<br />
+    <strong>数学证明：</strong>格里戈里·佩雷尔曼（2002–2003），承接理查德·汉密尔顿的里奇流纲领<br />
+    <strong>Lean 4 形式化（上游主干）：</strong>Ziyang Qin、Yuan Liao、Ayush Khaitan 与 Bennett Chow（2026，<a href="https://arxiv.org/abs/2609.33842"><code>arXiv:2609.33842</code></a>，<a href="https://github.com/qinz1yang/differential-geometry"><code>qinz1yang/differential-geometry</code></a>：<code>v0.1.3</code> 2026-09-27；<code>v0.1.5</code> 2026-10-09 预览版，基于 Lean/Mathlib <code>v4.35.0-rc3</code>，共 28,773 个 <code>.lean</code> 文件）<br />
+    <strong>MathDB 实际验证分支：</strong><a href="https://github.com/liao9yuan/differential-geometry-mathdb/tree/mathdb-poincare-v0.1.3"><code>liao9yuan/differential-geometry-mathdb</code></a>（<code>mathdb-poincare-v0.1.3</code>，提交 <code>9f65eaf95b9ff5f1b39cfb2d2d24e51aed891568</code>，Lean/Mathlib <code>v4.33.1</code>，14,234 模块 / 22,902 Lake 任务，证明冻结目标 <code>FtpEvalBench.YPoincare_poincare_conjecture</code>）
+  </div>
+
+  <h2>摘要</h2>
+  <p>近一个世纪以来，昂利·庞加莱（Henri Poincaré）在 1904 年提出的问题——是否每一个封闭、单连通的三维流形在拓扑上都等价于三维球面——始终是检验人类能否分类三维空间的核心试金石。吊诡的是，更高维度（$n \ge 5$ 与 $n = 4$）反而率先告破，唯独三维空间被困在组合拓扑的混沌与几何刚性的夹缝之间。决定性的突破并非来自纯粹拓扑意义上的剪切粘贴，而是源自把空间本身的几何形状视为一种热扩散物理系统：理查德·汉密尔顿提出的<strong>里奇流（Ricci flow）</strong>（$\partial_t g = -2\,\mathrm{Ric}(g)$），再由格里戈里·佩雷尔曼在 2002–2003 年的三篇论文中引入单调熵泛函、$\kappa$-非坍缩定理、标准邻域分类、奇点颈部可控手术以及有限时间熄灭，最终完成闭环。</p>
+  <p>二十多年后的 2026 年 9 月，第二座里程碑拔地而起：Ziyang Qin、Yuan Liao、Ayush Khaitan 与 Bennett Chow 在 <strong>Lean 4</strong> 中完成了光滑版与拓扑版三维庞加莱猜想的完整、零 <code>sorry</code> 形式化证明（2026 年 9 月 27 日随 <code>arXiv:2609.33842</code> 首发 <code>v0.1.3</code>，并在 10 月 9 日的 <code>v0.1.5</code> 预览版扩展至横跨微分几何、抛物型偏微分方程、谱理论、带手术里奇流、几何化定理与 Moise 光滑化定理的 <code>28,773</code> 个 <code>.lean</code> 源码文件）。其适配版 <code>v0.1.3</code> 提交分支（<code>liao9yuan/differential-geometry-mathdb</code>，提交 <code>9f65eaf9</code>，<code>14,234</code> 个模块）于 2026 年 11 月 11 日在 MathDB 针对冻结同伦球面命题通过形式化核验，并于 2026 年 11 月 25 日斩获首届<strong>孙宇晨奖 &times; MathDB</strong> Lean 形式化奖项。本文引导读者从庞加莱 1904 年构造反例的拓扑直觉出发，穿过带手术里奇流的分析引擎，直达完整 Lean 模块架构、MathDB 冻结命题目标以及形式化内核认证的严谨边界。</p>
+
+  <h2>1. 庞加莱 1904 年之问与同调群的失效</h2>
+  <p>在 1900 年的<em>《位置分析第二补篇》（Second Complement to Analysis Situs）</em>中，庞加莱曾猜想：任何与 $n$ 维球面 $S^n$ 具有相同同调群的封闭连通 $n$ 维流形必定同胚于 $S^n$。四年之后，在 1904 年的<em>《第五补篇》</em>中，庞加莱自己推翻了这一猜想——他构造出一个惊人的三维反例，即今天所称的<strong>庞加莱同调球面（Poincaré homology sphere）</strong> $\Sigma^3$——并随即将问题修正为至今仍以他名字命名的更精准命题。</p>
+
+  <figure>
+    <img src="figures/fig1_hopf_s3.png" alt="Hopf 纤维丛 S^3 球极投影" />
+    <figcaption><strong>图 1.</strong> Hopf 纤维丛 $S^1 \hookrightarrow S^3 \to S^2$ 的球极投影。多层嵌套环面分解为彼此环链的 Villarceau 圆周，直观展现嵌入 $\mathbb{R}^4$ 中的三维球面 $S^3$ 的丰富整体几何结构。</figcaption>
+  </figure>
+
+  <h3>1.1 同调群与基本群的本质差异</h3>
+  <p>设 $M$ 为无边界的封闭连通三维流形。同调群 $H_*(M;\mathbb{Z})$ 计算模掉边界后的 $k$ 维闭链，它本质上是<strong>阿贝尔（可交换）</strong>的。当取 $M = \Sigma^3 = \mathrm{SO}(3)/I$（三维旋转群商去二十面体旋转群，等价于 $\mathrm{SU}(2)/2I$，其中 $2I \subset \mathrm{SU}(2)$ 为 120 阶的<strong>二元二十面体群</strong>）时，它的基本群为：</p>
+  <p>$$\pi_1(\Sigma^3) \cong 2I \cong \mathrm{SL}(2, \mathbb{F}_5).$$</p>
+  <p>由于 $2I$ 是一个<strong>完全群（perfect group）</strong>——即其自身恰好等于其换位子群 $[2I, 2I] = 2I$——它的阿贝尔化彻底消没：</p>
+  <p>$$H_1(\Sigma^3; \mathbb{Z}) \cong \pi_1(\Sigma^3)^{\mathrm{ab}} = 2I / [2I, 2I] = 0.$$</p>
+  <p>根据庞加莱对偶性与 Hurewicz 定理，$\Sigma^3$ 因而拥有与 $S^3$ 完全一致的各阶同调群：</p>
+  <p>$$H_0(\Sigma^3) \cong \mathbb{Z}, \quad H_1(\Sigma^3) = 0, \quad H_2(\Sigma^3) = 0, \quad H_3(\Sigma^3) \cong \mathbb{Z}.$$</p>
+  <p>然而 $\Sigma^3 \not\cong S^3$，因为 $\pi_1(\Sigma^3)$ 的阶数是 $120$，而 $\pi_1(S^3) = 1$。</p>
+
+  <h3>1.2 套索检验与精确命题表述</h3>
+  <p>直观而言，如果一个空间 $M$ 中任意一条闭合回路都可以不离开 $M$ 而连续收缩为一个点，那么该空间就是<strong>单连通（simply connected）</strong>的（$\pi_1(M) = 1$）。在二维球面 $S^2$ 上，任何套索都能顺滑地收紧为一个点（$\pi_1(S^2) = 0$）；而在环面 $T^2$ 上，绕过管壁或穿过中央孔洞的套索会被彻底卡住，无法缩为一点（$\pi_1(T^2) \cong \mathbb{Z}^2$）。</p>
+
+  <figure>
+    <img src="figures/fig2_lasso_test.png" alt="球面 S^2 与环面 T^2 的套索检验" />
+    <figcaption><strong>图 2.</strong> 基本群的“套索检验”：在球面 $S^2$（左）上，任意闭合回路都能连续收缩为一点；在环面 $T^2$（右）上，经向（金色）与纬向（青色）回路均被中央孔洞或管腔卡住。</figcaption>
+  </figure>
+
+  <p>庞加莱 1904 年的猜想正是追问 $\pi_1$ 的平凡性是否足以唯一刻画三维球面：</p>
+  <blockquote><strong>三维庞加莱猜想（拓扑形式）。</strong> <em>任意紧致、Hausdorff、无边界且单连通的拓扑三维流形 $M$ 都同胚于单位三维球面 $S^3 = \{x \in \mathbb{R}^4 : \|x\| = 1\}$。</em></blockquote>
+  <p>在 Lean 4 的 Mathlib 形式化语言（即 <code>DifferentialGeometry/Topology/ThreeManifold/Poincare.lean</code> 所证明的目标）中，它写作：</p>
+<pre><code>theorem poincare_conjecture
+    (M : Type u) [TopologicalSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
+    [T2Space M] [CompactSpace M] [SimplyConnectedSpace M] :
+    Nonempty (M ≃ₜ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)</code></pre>
+
+  <h2>2. 为何三维反而是最后被攻克的维度</h2>
+  <p>乍看之下，高维空间似乎更难把握；然而广义庞加莱猜想在历史上却是<em>自高向低</em>逐维攻破的：</p>
+  <table>
+    <thead><tr><th>维度</th><th>范畴</th><th>历史突破</th><th>核心障碍与关键工具</th></tr></thead>
+    <tbody>
+      <tr><td>$n = 2$</td><td><code>TOP</code> / <code>DIFF</code></td><td>经典结论（19 世纪）</td><td>利用欧拉示性数 $\chi = 2 - 2g$ 对曲面完成完全分类</td></tr>
+      <tr><td>$n \ge 5$</td><td><code>DIFF</code> / <code>PL</code> / <code>TOP</code></td><td><strong>斯梅尔（Stephen Smale，1961）</strong>、Stallings、Newman</td><td><strong>Whitney 技巧</strong>拥有充足空间（$2 + 2 &lt; 5$），可通过嵌入二维圆盘消去相交点；配以 $h$-配边定理</td></tr>
+      <tr><td>$n = 4$</td><td>仅 <code>TOP</code></td><td><strong>弗里德曼（Michael Freedman，1982）</strong></td><td>用无穷 Casson 柄替代缺失的 Whitney 圆盘（注：<em>光滑</em>四维庞加莱猜想至今仍未解决！）</td></tr>
+      <tr><td><strong>$n = 3$</strong></td><td><strong><code>DIFF</code> 与 <code>TOP</code></strong></td><td><strong>佩雷尔曼（Grigori Perelman，2002–2003）</strong></td><td>维度过于拥挤（$2 + 2 &gt; 3$），放不下 Whitney 圆盘；扭结与环境复杂性使纯柄分解方法失效</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.1 沟通 <code>TOP</code> 与 <code>DIFF</code>：Moise 光滑化定理</h3>
+  <p>在 $n \ge 4$ 维空间中，拓扑结构（<code>TOP</code>）与光滑结构（<code>DIFF</code>）会出现剧烈分歧（例如 $\mathbb{R}^4$ 竟存在不可数多个互不微分同胚的怪异光滑结构）。然而三维空间享有一个由 <strong>Edwin Moise（1952）</strong> 证明的奇迹性质：任意拓扑三维流形都存在本质唯一的分段线性（<code>PL</code>）三角剖分，从而也唯一容许相容的 $C^\infty$ 光滑微分结构。</p>
+  <p>如果想借助黎曼几何与偏微分方程（这需要光滑度量）来攻克拓扑版庞加莱猜想，Moise 定理是不可或缺的桥梁。令人惊叹的是，2026 年的 Lean 4 证明并未把 Moise 定理当作公理直接引入，而是从零形式化了整条 Moise 光滑化链路（<code>Moise352Producer.lean</code> 中的 <code>exists_isManifold_three</code>，横跨 2,804 个 <code>.lean</code> 文件，涵盖平面 Jordan–Schoenflies 分段线性移动、三维环境 PL 同痕及坐标卡粘合），将纯拓扑三维流形 <code>[ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]</code> 严格提升为光滑流形 <code>[IsManifold (𝓡 3) ∞ M]</code>。</p>
+
+  <h3>2.2 瑟斯顿几何化图景</h3>
+  <p>20 世纪七八十年代，威廉·瑟斯顿（William Thurston）将庞加莱猜想纳入更宏伟的框架：任何紧致可定向三维流形都可以沿嵌入二维球面（素分解）和不可压缩环面（JSJ 分解）切开，使每一块均承载<strong>八种齐性 Thurston 几何</strong>之一（$S^3, \mathbb{E}^3, \mathbb{H}^3, S^2 \times \mathbb{R}, \mathbb{H}^2 \times \mathbb{R}, \widetilde{\mathrm{SL}_2(\mathbb{R})}, \mathrm{Nil}, \mathrm{Sol}$）。一旦 $M$ 单连通，任何具有无穷基本群的双曲块、平坦块或乘积块都无法存活——唯一剩下的只有 $S^3$。</p>
+
+  <h2>3. 汉密尔顿的里奇流纲领（1982–1999）</h2>
+  <p>1982 年，理查德·汉密尔顿提出了一条大胆的分析路径来推进瑟斯顿纲领：为光滑封闭三维流形 $(M, g_0)$ 赋予任意初始黎曼度量，并让度量按照一道几何热方程演化——这就是<strong>里奇流（Ricci flow）</strong>：</p>
+  <p>$$\frac{\partial}{\partial t} g_{ij}(t) = -2\,\mathrm{Ric}_{ij}(g(t)), \qquad g(0) = g_0.$$</p>
+
+  <figure>
+    <img src="figures/fig3_ricci_smoothing.png" alt="里奇流平滑演化" />
+    <figcaption><strong>图 3.</strong> 里奇流驱动的演化示意：高正标量曲率区域（琥珀色凸起）随流动收缩变平，负曲率马鞍区域（青色凹部）扩张舒展，将凹凸不平的初始度量逐渐抹平为常正曲率圆球。</figcaption>
+  </figure>
+
+  <h3>3.1 为何它像热扩散——以及为何需要规范固定</h3>
+  <p>在任意点 $p \in M$ 附近的调和坐标系下，里奇张量展开为：</p>
+  <p>$$\mathrm{Ric}_{ij} = -\frac{1}{2}\,\Delta_g g_{ij} + \text{关于 }\partial g\text{ 的低阶二次项}.$$</p>
+  <p>因此 $\partial_t g = -2\,\mathrm{Ric}$ 看上去惊人地酷似 $\partial_t g \approx \Delta_g g$——度量张量的热方程！正如同热传导会抹平温度分布中的尖峰与深谷，里奇流也会压缩正曲率凸起并撑开负曲率凹颈。</p>
+  <p>然而，由于 $\mathrm{Ric}(g)$ 在微分同胚群 $\varphi \in \mathrm{Diff}(M)$ 作用下不变，$-2\mathrm{Ric}$ 线性化主象征在无穷小微分同胚切方向上退化为零，导致原始 PDE 仅是<strong>弱抛物（weakly parabolic）</strong>而非严格抛物的。1983 年，Dennis DeTurck 用<strong>里奇–DeTurck 技巧</strong>消除了这层障碍：固定一个背景度量 $\bar{g}$，在演化方程中加入李导数修正项 $\mathcal{L}_{W(t)}\tilde{g}(t)$（其中 $W^k = \tilde{g}^{ij}(\tilde{\Gamma}^k_{ij} - \bar{\Gamma}^k_{ij})$），精确抵消退化方向，使系统成为严格抛物拟线性方程，从而立即获得短时存在性与唯一性。再求解 $-W$ 向量场生成的常微分方程流，即可把 $\tilde{g}(t)$ 拉回真正的里奇流 $g(t)$。</p>
+
+  <h3>3.2 汉密尔顿的三维曲率估计武器库</h3>
+  <p>在 1982 年的奠基论文中，汉密尔顿证明了：任何容许严格正里奇曲率度量（$\mathrm{Ric}(g_0) &gt; 0$）的封闭三维流形，在归一化里奇流下都会收敛到常正截面曲率度量，因此必然微分同胚于球面空间形式 $S^3/\Gamma$；对于单连通流形，$\Gamma = 1$，故 $M \cong S^3$。</p>
+  <p>而面对<em>任意</em>初始度量 $g_0$（不可避免地同时包含正曲率与负曲率），汉密尔顿发展出三大分析支柱，它们构成佩雷尔曼证明的骨架，并且全部被收入 2026 年的 Lean 4 形式化库中：</p>
+  <ol>
+    <li><strong>Hamilton–Ivey 挤压估计（1993）</strong>：在三维空间中，Weyl 外尔张量恒为零，完整黎曼曲率算子 $\mathrm{Rm}$ 完全由 $\mathrm{Ric}$ 与标量曲率 $R$ 代数决定。在满足 $\min \nu(0) \ge -1$ 的封闭三维流形上，$\mathrm{Rm}$ 的最小特征值 $\nu$ 沿流满足：
+    $$R \ge (-\nu)\bigl[\ln(-\nu) + \ln(1+t) - 3\bigr] \qquad \text{当 }\nu &lt; 0.$$
+    关键在于：每当曲率爆破（$R \to +\infty$），任何负曲率相对于正曲率都会变得微不足道——<strong>高曲率古老解在渐近极限下必具有非负截面曲率</strong>（$\sec \ge 0$）！</li>
+    <li><strong>Shi 导数估计（1989）</strong>：一旦在 $M \times [0, T]$ 上有界 $|\mathrm{Rm}| \le K$，所有各阶协变导数 $|\nabla^m \mathrm{Rm}|$ 便自动受 $C_m(K, t)$ 控制，由此导出带基点重标度流序列的预紧性（汉密尔顿紧致性定理）。</li>
+    <li><strong>汉密尔顿矩阵 Harnack 不等式（1993）</strong>：在曲率算子非负且有界的完备解上，由 $\mathrm{Rm}, \nabla \mathrm{Rm}, \nabla^2 R$ 组成的二次微分表达式保持非负，迫使 $\partial_t R + \frac{R}{t} \ge 0$ 成立，从而严格约束奇点爆破极限的几何形态。</li>
+  </ol>
+
+  <h3>3.3 1990 年代的瓶颈：颈缩奇点与雪茄孤子</h3>
+  <p>如果 $(M, g_0)$ 虽然单连通却长成一只粗哑铃（两个大球由一根细长柱形颈 $S^2 \times I$ 连接），颈部横截面 $S^2$ 的正曲率会驱动细颈在有限时刻 $T_1 &lt; \infty$ 夹断爆破，而两端的球体依然保持宏观尺度。更棘手的是，当 $t \to T_1$ 时，汉密尔顿始终无法排除两种致命病态：</p>
+  <ul>
+    <li><strong>局部坍缩（Local collapsing）</strong>：曲率相对 $r^{-2}$ 有界的同时，测地球体积比 $\mathrm{Vol}(B(x,r))/r^3$ 会不会塌陷趋零？如果会，带基点 Gromov–Hausdorff 极限就会降维，令分析彻底失控。</li>
+    <li><strong>雪茄孤子（Cigar solitons）</strong>：爆破极限会不会呈现出汉密尔顿的<strong>雪茄孤子</strong> $\Sigma_{\mathrm{cigar}} \times \mathbb{R}$——一种渐近平坦、针状的稳态孤子，其尖端坍缩将令有限次手术规划彻底破产？</li>
+  </ul>
+  <p>整整近十年时间，里奇流研究停滞在这道高墙之前。</p>
+
+  <h2>4. 佩雷尔曼的革命性突破（2002–2003）</h2>
+  <p>在 2002 年 11 月至 2003 年 7 月发表于 arXiv 的三篇预印本（<code>math/0211159</code>、<code>math/0303109</code>、<code>math/0307245</code>）中，格里戈里·佩雷尔曼逐一拆除了汉密尔顿纲领上的所有分析障碍。</p>
+
+  <h3>4.1 $\mathcal{F}$- 与 $\mathcal{W}$-熵泛函及 $\kappa$-非坍缩定理</h3>
+  <p>此前，里奇流一直被视为非变分抛物方程。佩雷尔曼发现：只需将度量 $g$ 与标量势函数 $f$ 及逆向时间尺度 $\tau &gt; 0$（$\partial_t \tau = -1$）耦合，里奇流立刻摇身一变为两个全新李雅普诺夫（Lyapunov）泛函的<strong>梯度流</strong>。</p>
+  <p>尺度不变的 <strong>$\mathcal{W}$-熵泛函</strong> 定义为：</p>
+  <p>$$\mathcal{W}(g, f, \tau) = \int_M \left[ \tau \left( R + |\nabla f|^2 \right) + f - n \right] (4\pi\tau)^{-n/2} e^{-f}\, dV_g,$$</p>
+  <p>并受概率归一化约束 $\int_M (4\pi\tau)^{-n/2} e^{-f}\, dV_g = 1$。当 $u = (4\pi\tau)^{-n/2}e^{-f}$ 满足<strong>共轭热方程</strong> $(-\partial_t - \Delta + R)u = 0$ 时，佩雷尔曼证明了精确的单调递增公式：</p>
+  <p>$$\frac{d}{dt}\,\mathcal{W}(g, f, \tau) = 2\tau \int_M \left| \mathrm{Ric} + \nabla^2 f - \frac{1}{2\tau} g \right|^2 (4\pi\tau)^{-n/2} e^{-f}\, dV_g \;\ge\; 0.$$</p>
+  <p>等号成立当且仅当 $(M, g)$ 是<strong>收缩里奇孤子</strong>（$\mathrm{Ric} + \nabla^2 f = \frac{1}{2\tau}g$）。只要用支集落在任意小测地球 $B_g(x, r)$ 上的截断测试函数去检验 $\mathcal{W}$，若其体积比 $\mathrm{Vol}(B_g(x,r))/r^n$ 过小，就会立刻与 $\mathcal{W}$-熵的单调性产生矛盾！这便确立了举世闻名的 <strong>$\kappa$-非坍缩定理</strong>：在有限时间区间内，只要 $|\mathrm{Rm}| \le r^{-2}$ 在 $B(x,r)$ 上成立，就必有下界：</p>
+  <p>$$\mathrm{Vol}_g(B_g(x, r)) \ge \kappa\, r^n.$$</p>
+  <p>由于乘积流形 $\Sigma_{\mathrm{cigar}} \times \mathbb{R}$ 在大尺度下恰恰是 $\kappa$-坍缩的，<strong>雪茄孤子的幽灵被一击驱散</strong>。</p>
+
+  <h3>4.2 标准邻域分类与带手术的里奇流</h3>
+  <p>结合 $\kappa$-非坍缩、Hamilton–Ivey 挤压（古老极限 $\sec \ge 0$）以及矩阵 Harnack 不等式，佩雷尔曼对三维中<em>所有</em>高曲率区域给出了彻底分类（<strong>标准邻域定理</strong>）：只要某点标量曲率足够大 $R(x, t) \ge r_0^{-2}$，重标度后的邻域在 $\varepsilon$-精度下必定落入以下三种局部几何之一：</p>
+  <ol>
+    <li><strong>$\varepsilon$-颈（$\varepsilon$-neck）</strong>：重标度后近乎等距于标准圆柱面 $S^2 \times (-\varepsilon^{-1}, \varepsilon^{-1})$；</li>
+    <li><strong>$\varepsilon$-帽（$\varepsilon$-cap）</strong>：微分同胚于三维球 $B^3$ 或 $\mathbb{R}P^3 \setminus \overline{B^3}$ 的光滑帽盖，用来封闭一段细颈（如 Bryant 孤子顶端）；或</li>
+    <li><strong>正截面曲率闭组件</strong>（$C$-component），由汉密尔顿 1982 年定理可知其必然已经微分同胚于 $S^3/\Gamma$。</li>
+  </ol>
+
+  <figure>
+    <img src="figures/fig4_neck_pinch_surgery.png" alt="颈缩奇点与佩雷尔曼手术" />
+    <figcaption><strong>图 4.</strong> 颈缩奇点与佩雷尔曼手术：当标量曲率集中到细长圆柱状 $\varepsilon$-颈（熔岩琥珀色）时，手术沿两个 $S^2$ 横截面（青色光环）精准切开，丢弃奇异角部并无缝粘接光滑的标准三维球帽。</figcaption>
+  </figure>
+
+  <p>手握这张结构图谱，佩雷尔曼严格定义了<strong>带手术的里奇流</strong>（<code>math/0303109</code>）：</p>
+  <ul>
+    <li>让光滑流自然演化，直至曲率在首个奇异时刻 $T_1$ 爆破。</li>
+    <li>识别全部高曲率区域：任何完全被标准邻域覆盖的封闭连通分支，其拓扑类型已完全已知（必为球面空间形式或 $S^2 \times S^1$ 纤维丛），予以记录后直接剔除。</li>
+    <li>余下所有奇异角（horns）均终结于深层 $\varepsilon$-颈。沿嵌入的 $S^2$ 截面切开 $\varepsilon$-颈，丢弃退化奇异端，缝合一个<strong>标准加帽三维球</strong> $B^3$，使其度量光滑过渡到标准圆柱并严格保持 $\kappa$-非坍缩性与 Hamilton–Ivey 挤压界。</li>
+    <li>更为关键的是，佩雷尔曼证明了每一次手术都会切除至少一个统一的正常数体积（相对于手术尺度 $\delta(t)$），从而保证<strong>手术时刻绝对不会在有限时间内聚点累积</strong>——任意有限区间 $[0, T]$ 内至多发生有限多次手术。</li>
+  </ul>
+
+  <h3>4.3 单连通流形的有限时间熄灭</h3>
+  <p>当 $t \to \infty$ 时，带手术里奇流足以证明完整的瑟斯顿<strong>几何化猜想</strong>。而针对<strong>单连通</strong>三维流形 $M$，佩雷尔曼在第三篇论文（<code>math/0307245</code>）给出了更干脆利落的收官之击：<strong>里奇流会在有限时间内彻底熄灭！</strong></p>
+  <p>考察 $S^3$ 的非平凡同伦类（对一般单连通素直和项，取充满 $M$ 的非平凡 1 度二维球面扫掠族 $\Lambda$），定义 <strong>Colding–Minicozzi 扫掠宽度</strong> $W(g(t))$ 为遍历族 $\Lambda$ 中所有扫掠映射 $\sigma: S^2 \times [0,1] \to M$ 时切片极大面积的下确界：</p>
+  <p>$$W(g(t)) = \inf_{\sigma \in \Lambda} \max_{s \in [0,1]} \mathrm{Area}_{g(t)}(\sigma(S^2 \times \{s\})).$$</p>
+  <p>通过计算极小二维球面面积沿里奇流的时间导数并分析手术对 $W(t)$ 的影响（手术仅丢弃组件或沿 $S^2$ 截断，只会<em>降低</em>或维持扫掠的拓扑复杂度），佩雷尔曼（以及独立发表的 Colding–Minicozzi）证明 $W(t)$ 满足微分不等式：</p>
+  <p>$$\frac{d^+}{dt}\, W(g(t)) \le -4\pi + \frac{3}{4\bigl(t + \frac{1}{4}\bigr)}\, W(g(t)) \qquad \text{（对数衰减上界示意）}.$$</p>
+  <p>源于极小二维球面上高斯–博内定理 $\int_{S^2} K\, dA = 4\pi$ 的严格负项 $-4\pi$，强迫扫掠宽度 $W(t)$ 必然在<strong>有限时间 $T_{\mathrm{ext}} &lt; \infty$ 跌至 $0$</strong>，令整个流形演化为空集 $\emptyset$！</p>
+
+  <figure>
+    <img src="figures/fig5_extinction_spheres.png" alt="有限时间熄灭球面分支" />
+    <figcaption><strong>图 5.</strong> 手术分离出的各球面分支在里奇流下平顺收缩直至有限时间熄灭（$W(t) \to 0$）。从空集出发沿有限多次 $S^2$ 手术逆推重构，即证明单连通流形 $M$ 同胚于 $S^3$。</figcaption>
+  </figure>
+
+  <p>从空流形出发，沿着有限多次可控的 $S^2$-颈手术逆向重构，$M$ 必然是演化途中被记录并剥离的有限多个封闭球面空间形式的连通和。既然 $\pi_1(M) = 1$，每一个素直和项的基本群都只能平凡，故所有因子都是 $S^3$，即 $S^3 \# \cdots \# S^3 \cong S^3$。</p>
+
+  <h2>5. 从人工审稿到机器内核认证（2006–2026）</h2>
+  <p>佩雷尔曼的三篇预印本素以凝练著称——三篇合计仅约 70 页，却压缩了需要多年偏微分方程与几何分析训练才能消化的深度论证。2006 至 2008 年间，由 <strong>Bruce Kleiner 与 John Lott</strong>（<code>math/0605667</code>）、<strong>John Morgan 与田刚（Gang Tian）</strong>（<code>math/0607607</code>）以及 <strong>曹怀东与朱熹平</strong> 领衔的团队撰写了数百页详细验证论著逐行填补分析细节。即便如此，传统人工同行评审始终依赖一个高度专业化的数学家小圈子去手工核查脆弱的手术估计。</p>
+
+  <h3>5.1 2026 年 Lean 4 形式化工程（<code>arXiv:2609.33842</code>）</h3>
+  <p>2026 年 9 月 27 日，<strong>Ziyang Qin</strong>（康奈尔大学 Math+AI 实验室）、<strong>Yuan Liao</strong>（加州大学圣迭戈分校）、<strong>Ayush Khaitan</strong>（普林斯顿大学）与 <strong>Bennett Chow</strong>（加州大学圣迭戈分校）联合发布预印本 <a href="https://arxiv.org/abs/2609.33842"><code>arXiv:2609.33842</code></a> 及开源 Lean 4 数学库 <a href="https://github.com/qinz1yang/differential-geometry"><code>qinz1yang/differential-geometry</code></a>（<code>v0.1.3</code> 预览版，commit <code>7a48598d</code>）。团队随后在十天内接连推进出高维庞加莱猜想（<code>v0.1.4</code>，10 月 5 日）及瑟斯顿几何化猜想与 Mostow–Prasad 刚性定理（<code>v0.1.5</code> 预览版，commit <code>bafefb7c</code>，10 月 9 日，锁定 Lean &amp; Mathlib <code>v4.35.0-rc3</code>）。2026 年 11 月 11 日，MathDB 将其适配版 <code>v0.1.3</code> 提交分支标记为 <strong>Lean verified</strong>；11 月 25 日，孙宇晨奖 &times; MathDB 正式将首届试点 Lean 形式化大奖（<code>JSP-000007</code>）授予四位作者（Qin 与 Liao 并列第一贡献者）。</p>
+
+  <figure>
+    <img src="figures/fig6_lean_crystal_tower.png" alt="Lean 4 形式化晶体塔架构" />
+    <figcaption><strong>图 6.</strong> <code>qinz1yang/differential-geometry</code>（至 <code>v0.1.5</code> 扩展为 28,773 个 <code>.lean</code> 文件）的晶塔结构隐喻：基础分析、Sobolev 与谱理论、比较几何、Moise 光滑化以及带手术里奇流层层递进，最终汇聚至顶层定理 <code>poincare_conjecture</code>。</figcaption>
+  </figure>
+
+  <p>对上游 <code>qinz1yang/differential-geometry</code>（<code>v0.1.5</code> 代码树）的源码盘点显示了这项形式工程的惊人体量：<strong>全仓共 30,874 个文件，其中包含 28,773 个 <code>.lean</code> 源码文件</strong>（而 MathDB 实际通过编译核验的窄化 <code>v0.1.3</code> 庞加莱闭环包含 <code>14,234</code> 个项目模块 / <code>22,902</code> 个 Lake 编译任务）。作者并未只证明光滑特例，而是从根基搭建了一整套几何分析基础设施：</p>
+
+  <table>
+    <thead><tr><th>子系统（<code>DifferentialGeometry/...</code>）</th><th style="text-align:right;"><code>.lean</code> 文件数</th><th>核心形式化内容</th></tr></thead>
+    <tbody>
+      <tr><td><strong><code>Geometry/Flow</code></strong></td><td style="text-align:right;"><strong>7,633</strong></td><td>DeTurck–Ricci 等价性、标量曲率演化、Hamilton–Ivey 挤压（<code>DimensionThree/HamiltonIvey/{Pinching,RegionTransfer,RoundPinchingCone}.lean</code> 与 <code>Analysis/ODE/HamiltonIvey.lean</code>）、Shi 导数估计（<code>TimeWeighted.lean</code>）、汉密尔顿矩阵 Harnack（<code>MatrixHarnack.lean</code>）、佩雷尔曼 $\mathcal{W}$-熵（<code>PerelmanV.lean</code>）、标准邻域、手术存在性与有限时间熄灭（<code>exists_poincare_controlled_extinction</code>）</td></tr>
+      <tr><td><strong><code>Topology/PiecewiseLinear</code></strong></td><td style="text-align:right;"><strong>2,804</strong></td><td>Moise 1952 定理（<code>Moise352Producer.lean</code>）：多边形 Jordan/Schoenflies 移动、环境 PL 同痕及紧致三维流形光滑化（<code>exists_isManifold_three</code>）</td></tr>
+      <tr><td><strong><code>Topology/ThreeManifold</code></strong></td><td style="text-align:right;"><strong>2,021</strong></td><td>由单连通性推出可定向性、素分解与连通和重构、<code>smooth_poincare_conjecture</code> 与 <code>poincare_conjecture</code>（<code>Poincare.lean</code>）</td></tr>
+      <tr><td><strong><code>Geometry/Collapse</code></strong></td><td style="text-align:right;"><strong>1,981</strong></td><td>Gromov–Hausdorff 坍缩理论、Alexandrov/Cheeger–Colding 局部几何</td></tr>
+      <tr><td><strong><code>Geometry/Metric</code> 与 <code>Comparison</code></strong></td><td style="text-align:right;"><strong>2,411</strong></td><td>度量完备化、Bonnet–Myers 直径界、Bishop–Gromov 体积比较定理</td></tr>
+      <tr><td><strong><code>Analysis/Parabolic</code>, <code>Spectral</code>, <code>Sobolev</code>, <code>Elliptic</code>, <code>Integration</code></strong></td><td style="text-align:right;"><strong>2,925</strong></td><td>强抛物极值原理（标量、锥面、对称张量）、Li–Yau 与汉密尔顿 Harnack 不等式、Schauder 正则性、坐标卡不变散度定理、Bochner–Weitzenböck 公式、紧拉普拉斯预解式、$H^k/W^{k,p}$ Sobolev 塔、Moser 驯服估计</td></tr>
+      <tr><td><strong><code>Geometry/MinimalSurface</code></strong></td><td style="text-align:right;"><strong>405</strong></td><td>极小二维球面、手术过程扫掠宽度演化（<code>SurgeryWidthEvolution.lean</code>）</td></tr>
+      <tr><td><strong>其余模块</strong>（<code>Manifold</code>、<code>ODE</code>、<code>Curvature</code>、<code>Hyperbolic</code> 等）</td><td style="text-align:right;"><strong>8,593</strong></td><td>ODE 光滑流依赖性、Mostow–Prasad 刚性、完整几何化猜想（<code>Geometrization.lean</code>）、$n \ge 5$ 广义庞加莱猜想（<code>PoincareHighDim.lean</code>）</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 顶层证明源码逐行解析（<code>Poincare.lean</code>）</h3>
+  <p>得益于底层引理的高度模块化封装，最终文件 <a href="https://github.com/qinz1yang/differential-geometry/blob/main/DifferentialGeometry/Topology/ThreeManifold/Poincare.lean"><code>DifferentialGeometry/Topology/ThreeManifold/Poincare.lean</code></a> 将百年数学征程浓缩为<strong>短短两则顶层定理</strong>：</p>
+<pre><code>theorem smooth_poincare_conjecture
+    (M : Type u) [TopologicalSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M] [IsManifold (𝓡 3) ∞ M]
+    [T2Space M] [CompactSpace M] [SimplyConnectedSpace M] :
+    Nonempty (M ≃ₘ⟮𝓡 3, 𝓡 3⟯ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) := by
+  -- 1. 为光滑流形 M 配备光滑黎曼度量 g
+  obtain ⟨g⟩ := Geometry.nonempty_smoothRiemannianMetric (I := 𝓡 3) (M := M)
+  -- 2. 单连通性推出可定向性（π₁ = 1 => 第一 Stiefel-Whitney 类平凡）
+  obtain ⟨o⟩ := Manifold.exists_manifoldOrientation_of_simply_connected
+    (E := EuclideanSpace ℝ (Fin 3)) (M := M) (n := 3) (by simp)
+  -- 3. 从 (M, g) 启动带手术的里奇流直至有限时间可控熄灭
+  obtain ⟨W⟩ := PDE.RicciFlow.Surgery.exists_poincare_controlled_extinction
+    { Carrier := M, orientation := o } g
+  -- 4. 从空流形逆推手术过程得到 M ≃_smooth S³
+  exact W.nonempty_diffeomorph_sphere
+
+theorem poincare_conjecture
+    (M : Type u) [TopologicalSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
+    [T2Space M] [CompactSpace M] [SimplyConnectedSpace M] :
+    Nonempty (M ≃ₜ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) := by
+  -- 5. 调用 Moise 光滑化定理为拓扑流形 M 安装相容 C^∞ 图册
+  obtain ⟨C, hC⟩ := PiecewiseLinear.exists_isManifold_three (M := M)
+  let := C
+  let : IsManifold (𝓡 3) ∞ M := hC
+  obtain ⟨f⟩ := smooth_poincare_conjecture M
+  exact ⟨f.toHomeomorph⟩</code></pre>
+
+  <h3>5.3 MathDB 冻结基准命题（<code>Submission.solution : Problem.Target</code>）</h3>
+  <p>一个常被忽略但极为关键的架构细节，区分了上游开源库与 2026 年 11 月 11 日在 MathDB 实际通过验证的提交版本。在 MathDB <a href="https://mathdb.com/p/316224/poincare-conjecture"><code>#316224</code></a> 上，冻结评估语句来自 <a href="https://github.com/mathdb-lean/problems/blob/26876961225fa83db241aa0d8b96f920cbc1c780/problems/millennium-poincare/YPoincare_poincare_conjecture.lean"><code>YPoincare_poincare_conjecture.lean</code></a>（<code>mathdb-lean/problems</code> 提交 <code>26876961</code>，源码 SHA-256 为 <code>9609b79bd21353e74225bf0e87777ec0a5da6ba3448846fd0ee07b531a596d91</code>），该冻结目标直接用<strong>与 $S^3$ 同伦等价</strong>（<code>M ≃ₕ 𝕊³</code>）表述猜想，并未在签名中预先假设 <code>CompactSpace M</code> 或 <code>SimplyConnectedSpace M</code>：</p>
+<pre><code>def ConjectureFor (n : ℕ) : Prop :=
+  ∀ (M : Type) [TopologicalSpace M] [T2Space M] [ChartedSpace (ℝ^n) M], M ≃ₕ 𝕊ⁿ → Nonempty (M ≃ₜ 𝕊ⁿ)
+
+abbrev Target : Prop :=
+    ConjectureFor 3</code></pre>
+  <p>为了在不改动上游定理的前提下严丝合缝地对接该冻结命题，Yuan Liao 维护了专用提交分支 <a href="https://github.com/liao9yuan/differential-geometry-mathdb/tree/mathdb-poincare-v0.1.3"><code>liao9yuan/differential-geometry-mathdb</code></a>（分支 <code>mathdb-poincare-v0.1.3</code>，验证提交 <code>9f65eaf95b9ff5f1b39cfb2d2d24e51aed891568</code>，锁定 MathDB 环境的 Lean/Mathlib <code>v4.33.1</code>）。该分支基于上游 <code>v0.1.3</code>（<code>7a48598d</code>，<code>14,234</code> 个项目模块 / <code>22,902</code> 个 Lake 任务），从 <code>v0.1.4</code> 移植回同伦球面紧致性引理 <code>compactSpace_of_homotopyEquiv_sphere</code>，并编写 <code>Submission.lean</code> 完成闭环：</p>
+<pre><code>theorem solution : Problem.Target := by
+  intro M _ _ _ h
+  let : CompactSpace M :=
+    DifferentialGeometry.Topology.compactSpace_of_homotopyEquiv_sphere h
+  let : SimplyConnectedSpace (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :=
+    DifferentialGeometry.Topology.simplyConnectedSpace_sphere_of_two_le (by decide : 2 ≤ 3)
+  let : SimplyConnectedSpace M := h.simplyConnectedSpace
+  exact DifferentialGeometry.Topology.poincare_conjecture M</code></pre>
+  <p>提交 <code>9f65eaf9</code> 仅做了严格受限的验证器兼容性微调（移除末尾五个 <code>run_cmd</code> 公理审计块，并将 <code>Barrier.lean</code> 与 <code>Construction.lean</code> 中的两个 <code>private opaque</code> 声明改为 <code>private theorem</code> / <code>private def</code>），<code>Submission.lean</code> 与核心证明主体均保持原样。</p>
+
+  <h3>5.4 公理审计、认证范围与认知边界</h3>
+  <p>在 Lean 4 中，执行 <code>#print axioms</code> 会递归核查整个传递依赖树。无论是上游主定理 <code>DifferentialGeometry.Topology.poincare_conjecture</code> 还是 MathDB 提交定理 <code>Submission.solution</code>，均完全不依赖 <code>sorryAx</code> 与任何自定义公理，仅依赖 Lean 的三条经典标准逻辑基础：</p>
+<pre><code>'DifferentialGeometry.Topology.poincare_conjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Submission.solution' depends on axioms: [propext, Classical.choice, Quot.sound]</code></pre>
+  <p>任何配备工作站与 Lean/Mathlib <code>v4.35.0-rc3</code>（或对应 MathDB 分支的 <code>v4.33.1</code>）的读者均可从源码复现构建：</p>
+<pre><code>git clone https://github.com/qinz1yang/differential-geometry.git
+cd differential-geometry
+lake build DifferentialGeometry.Topology.ThreeManifold.Poincare</code></pre>
+  <p>同时，严谨的科学精神要求清晰界定<strong>Lean 内核验证了什么，又没有自动验证什么</strong>：</p>
+  <table>
+    <thead><tr><th>维度</th><th>Lean 内核严格保证的内容</th><th>仅凭 Lean 内核本身<em>无法</em>自动保证的内容</th></tr></thead>
+    <tbody>
+      <tr><td><strong>逻辑完备性</strong></td><td>在导入定义及三条经典公理（<code>propext</code>、<code>Classical.choice</code>、<code>Quot.sound</code>）下，<code>Submission.solution</code> 与 <code>poincare_conjecture</code> 构成零 <code>sorry</code>、无漏洞的合法类型推导证明。</td><td><strong>内部定义的数学语义保真度</strong>：内核并不判断中间内部谓词（如带手术里奇流、PL 光滑化定义）是否忠实对应教材习惯；原库作者已在文档中明确说明核心几何定义均经过人工逐条核对。</td></tr>
+      <tr><td><strong>冻结命题匹配</strong></td><td><code>Submission.solution : Problem.Target</code> 直接基于未修改的冻结模块 <code>FtpEvalBench.YPoincare_poincare_conjecture</code> 编译通过；同名环境常量在类型、值与宇宙层级上均严格一致。</td><td><strong>可信计算基（TCB）</strong>：形式可靠性最终以 Lean 4 类型检查器、编译器及 Mathlib 基础核心本身无致命漏洞为前提。</td></tr>
+      <tr><td><strong>本解析核查方式</strong></td><td>本文所有结论、文件路径、提交 SHA 与 Lean 代码摘录均直接核对自锁定版本的 GitHub 仓库与 Justin Sun Prize / MathDB 官方档案。</td><td><strong>本机全量重编</strong>：本解析作者系直接审读源码树、兼容性记录与 MathDB 官方验证结果，而非在本机耗时数小时从零执行全仓 <code>lake build</code>。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.5 署名归属、溯源账本与 AI 辅助披露</h3>
+  <ul>
+    <li><strong>原始归属</strong>：全部数学定理均归功于 Henri Poincaré、Edwin Moise、Stephen Smale、Michael Freedman、Richard Hamilton、Grigori Perelman、Tobias Colding、William Minicozzi，以及 Kleiner–Lott 与 Morgan–Tian 的验证论著；Lean 4 形式化工程完全归功于 <strong>Ziyang Qin、Yuan Liao、Ayush Khaitan 与 Bennett Chow</strong>（及 <code>qinz1yang/differential-geometry</code> 与 Mathlib 贡献者）。本仓库仅提供<strong>数学与形式化专题解析</strong>。</li>
+    <li><strong>论断可追溯性</strong>：本文所有数学、形式化与记录型论断均在 <a href="CLAIMS.md"><code>CLAIMS.md</code></a> 中逐条登记对应原始出处。</li>
+    <li><strong>AI 辅助透明披露</strong>：生成式 AI 工具辅助了本文的编辑起草、英/简中/法三语版本翻译校对、溯源核查、Blender 5.2 Cycles 3D 场景 Python 脚本编写（<code>scripts/render_3d_assets.py</code>）、纯器乐配乐合成（<code>scripts/generate_bgm.py</code>），以及三语纪录片旁白语音合成（<code>Microsoft Edge neural TTS</code>：<code>en-US-BrianMultilingualNeural</code>、<code>zh-CN-YunyangNeural</code> 与 <code>fr-FR-YvesNeural</code>，经 <code>scripts/generate_voiceover.py</code> 按节拍精准对齐）。发布前所有数学公式、Lean 源码引用、多语译文及视听渲染均已完成人工与工具核验。</li>
+  </ul>
+
+  <h2>6. 参考文献与原始文献</h2>
+  <ol>
+    <li><strong>Henri Poincaré (1904)</strong>, <em>Cinquième complément à l'analysis situs</em>, Rendiconti del Circolo Matematico di Palermo <strong>18</strong>, 45–110.</li>
+    <li><strong>Edwin E. Moise (1952)</strong>, <em>Affine structures in 3-manifolds. V. The triangulation theorem and Hauptvermutung</em>, Annals of Mathematics <strong>56</strong> (1), 96–114.</li>
+    <li><strong>Stephen Smale (1961)</strong>, <em>Generalized Poincaré's conjecture in dimensions greater than four</em>, Annals of Mathematics <strong>74</strong> (2), 391–406.</li>
+    <li><strong>Michael H. Freedman (1982)</strong>, <em>The topology of four-dimensional manifolds</em>, Journal of Differential Geometry <strong>17</strong> (3), 357–453.</li>
+    <li><strong>Richard S. Hamilton (1982)</strong>, <em>Three-manifolds with positive Ricci curvature</em>, Journal of Differential Geometry <strong>17</strong> (2), 255–306.</li>
+    <li><strong>Richard S. Hamilton (1993)</strong>, <em>The Harnack estimate for the Ricci flow</em>, Journal of Differential Geometry <strong>37</strong> (1), 225–243.</li>
+    <li><strong>Grigori Perelman (2002)</strong>, <em>The entropy formula for the Ricci flow and its geometric applications</em>, <a href="https://arxiv.org/abs/math/0211159"><code>arXiv:math/0211159</code></a>.</li>
+    <li><strong>Grigori Perelman (2003)</strong>, <em>Ricci flow with surgery on three-manifolds</em>, <a href="https://arxiv.org/abs/math/0303109"><code>arXiv:math/0303109</code></a>.</li>
+    <li><strong>Grigori Perelman (2003)</strong>, <em>Finite extinction time for the solutions to the Ricci flow on certain three-manifolds</em>, <a href="https://arxiv.org/abs/math/0307245"><code>arXiv:math/0307245</code></a>.</li>
+    <li><strong>Bruce Kleiner &amp; John Lott (2008 / 2006)</strong>, <em>Notes on Perelman's papers</em>, Geometry &amp; Topology <strong>12</strong>, 2587–2855 (<a href="https://arxiv.org/abs/math/0605667"><code>arXiv:math/0605667</code></a>).</li>
+    <li><strong>John W. Morgan &amp; Gang Tian (2007 / 2006)</strong>, <em>Ricci Flow and the Poincaré Conjecture</em>, Clay Mathematics Monographs <strong>3</strong> (<a href="https://arxiv.org/abs/math/0607607"><code>arXiv:math/0607607</code></a>).</li>
+    <li><strong>Tobias H. Colding &amp; William P. Minicozzi II (2005)</strong>, <em>Estimates for the extinction time for the Ricci flow on certain 3-manifolds and a question of Perelman</em>, J. Amer. Math. Soc. <strong>18</strong>, 561–569.</li>
+    <li><strong>Ziyang Qin, Yuan Liao, Ayush Khaitan, &amp; Bennett Chow (2026)</strong>, <em>A Lean Formalization of the Hamilton–Perelman Proof of the Three-Dimensional Poincaré Conjecture</em>, <a href="https://arxiv.org/abs/2609.33842"><code>arXiv:2609.33842</code></a> · 上游仓库：<a href="https://github.com/qinz1yang/differential-geometry"><code>qinz1yang/differential-geometry</code></a>（<code>v0.1.3</code> / <code>v0.1.5</code>）。</li>
+    <li><strong>孙宇晨奖 &times; MathDB 官方档案（<code>JSP-000007</code>）</strong>：<a href="https://github.com/TheJustinSunPrize/awards/blob/main/problems/catalog-0001-0100.md#JSP-000007">问题目录条目</a> · <a href="https://mathdb.com/p/316224/poincare-conjecture">MathDB #316224</a> · <a href="https://github.com/TheJustinSunPrize/awards/blob/main/awards/README.md">获奖登记表</a> · <a href="https://github.com/TheJustinSunPrize/awards/issues/5558">Lean 认领 Issue #5558</a> 与 <a href="https://github.com/TheJustinSunPrize/awards/pull/5639">PR #5639</a>。</li>
+    <li><strong>Yuan Liao (2026)</strong>, <em>MathDB 庞加莱提交适配分支</em>, <a href="https://github.com/liao9yuan/differential-geometry-mathdb/tree/mathdb-poincare-v0.1.3"><code>liao9yuan/differential-geometry-mathdb</code></a>（分支 <code>mathdb-poincare-v0.1.3</code>，提交 <code>9f65eaf95b9ff5f1b39cfb2d2d24e51aed891568</code>，含 <code>Submission.lean</code> 与 <code>MATHDB_SUBMISSION.md</code>）。</li>
+    <li><strong>MathDB 冻结基准陈述（<code>YPoincare_poincare_conjecture.lean</code>）</strong>：<a href="https://github.com/mathdb-lean/problems/blob/26876961225fa83db241aa0d8b96f920cbc1c780/problems/millennium-poincare/YPoincare_poincare_conjecture.lean"><code>mathdb-lean/problems</code></a>（提交 <code>26876961225fa83db241aa0d8b96f920cbc1c780</code>）。</li>
+  </ol>
+</div>
+</body>
+</html>

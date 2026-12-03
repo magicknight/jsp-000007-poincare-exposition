@@ -1,0 +1,59 @@
+1
+00:00:00,600 --> 00:00:10,600
+1904. Henri Poincaré constructed a manifold with the homology of S³—yet its fundamental group was order 120.
+
+2
+00:00:11,000 --> 00:00:21,200
+On a sphere S², any lasso shrinks to a point; on a torus, loops catch around the central hole.
+
+3
+00:00:21,500 --> 00:00:28,000
+Poincaré asked: if every loop in a closed 3-manifold contracts, must it be S³?
+
+4
+00:00:28,500 --> 00:00:40,000
+Paradoxically, dimensions five and above fell in 1961, and dimension four fell topologically in 1982—leaving dimension three last.
+
+5
+00:00:40,400 --> 00:00:50,600
+Richard Hamilton turned geometry into heat diffusion: Ricci flow smoothes curvature bumps.
+
+6
+00:00:50,900 --> 00:00:58,000
+With DeTurck gauge-fixing, Hamilton–Ivey pinching forces blowup limits nonnegatively curved.
+
+7
+00:00:58,800 --> 00:01:09,500
+In 2002, Grigori Perelman discovered the monotonic W-entropy functional, ruling out collapsed cigar singularities forever.
+
+8
+00:01:10,000 --> 00:01:21,500
+When a thin epsilon-neck pinches toward infinite curvature, Ricci flow with surgery slices the neck and glues in smooth 3-ball caps.
+
+9
+00:01:22,000 --> 00:01:34,000
+Separated spherical pieces relax toward constant positive curvature while preserving kappa-non-collapsing across every cut.
+
+10
+00:01:34,600 --> 00:01:48,000
+For simply connected manifolds, the Colding–Minicozzi sweepout width W(t) drops strictly under a -4π Gauss–Bonnet drift.
+
+11
+00:01:48,600 --> 00:02:02,000
+In finite time, W(t) reaches zero and the flow vanishes completely. Reversing finitely many S² surgeries proves M ≅ S³.
+
+12
+00:02:02,600 --> 00:02:15,500
+In autumn 2026, Qin, Liao, Khaitan, and Chow formalized the full proof in Lean 4, growing from v0.1.3 to 28,773 files in v0.1.5.
+
+13
+00:02:16,000 --> 00:02:29,000
+Poincare.lean bridges Moise smoothing and controlled extinction to S³, while MathDB's verified fork (9f65eaf9) proves the frozen homotopy-sphere target.
+
+14
+00:02:29,500 --> 00:02:40,500
+Lean's kernel checks zero sorry using only propext, Classical.choice, and Quot.sound, alongside human-audited geometric definitions.
+
+15
+00:02:41,200 --> 00:02:59,000
+On November 25, 2026, this formalization earned the inaugural Justin Sun Prize × MathDB award—a century-old riddle now kernel-verified.

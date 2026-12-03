@@ -1,0 +1,30 @@
+{
+  "path": "/home/zhihua/work/research-justin-sun-prize/expositions/jsp-000007-poincare/build/out/poincare_exposition_1080p_narrated.mp4",
+  "duration_sec": 180.0,
+  "size_bytes": 32115306,
+  "size_mb": 30.628,
+  "video": {
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuvj420p",
+    "r_frame_rate": "24/1"
+  },
+  "audio": {
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2
+  },
+  "loudness": {
+    "integrated_lufs": -14.5,
+    "true_peak_dbfs": -1.5,
+    "lra_lu": 2.9
+  },
+  "black_intervals": [],
+  "mid_film_blacks": [],
+  "godot_theora_ok": false,
+  "mid_film_black_ok": true,
+  "size_ok": true,
+  "loudness_ok": true,
+  "passed": true
+}

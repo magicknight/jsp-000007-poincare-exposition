@@ -1,0 +1,478 @@
+<!-- Exposition HTML edition synced 1:1 with ESSAY.md. Uses relative figures/*.png paths (for directory/GitHub Pages hosting or browser Print-to-PDF) and CDN MathJax 3. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Three-Dimensional Poincaré Conjecture and Its 2026 Lean 4 Formalization (JSP-000007 Exposition)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #11182d;
+    --border: #233052;
+    --text: #e6ecf8;
+    --muted: #9eb0d1;
+    --accent: #f4b740;
+    --cyan: #4cd4ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.72;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 28px 96px;
+  }
+  .lang-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.85rem;
+  }
+  .lang-switcher span.lbl {
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .lang-switcher a {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .lang-switcher a:hover {
+    border-color: var(--cyan);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .lang-switcher a.active {
+    border-color: var(--accent);
+    background: rgba(244, 183, 64, 0.14);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .meta-badge {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    background: rgba(76, 212, 255, 0.10);
+    border: 1px solid rgba(76, 212, 255, 0.35);
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 2.25rem;
+    line-height: 1.22;
+    margin: 0 0 18px;
+    color: #ffffff;
+  }
+  .subtitle-meta {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.94rem;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin-bottom: 34px;
+  }
+  h2 {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 1.48rem;
+    color: var(--accent);
+    margin-top: 46px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 1.15rem;
+    color: var(--cyan);
+    margin-top: 28px;
+  }
+  p { margin: 14px 0; }
+  ul, ol { margin: 12px 0; padding-left: 24px; }
+  li { margin: 8px 0; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  figure {
+    margin: 28px 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.88rem;
+    color: var(--muted);
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+  }
+  blockquote {
+    margin: 22px 0;
+    padding: 16px 20px;
+    background: rgba(244, 183, 64, 0.08);
+    border-left: 4px solid var(--accent);
+    border-radius: 4px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 22px 0;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.91rem;
+  }
+  th, td {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #16213e;
+    color: var(--accent);
+  }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  pre {
+    background: #070b16;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: #dbe7ff;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+    color: #9be8ff;
+  }
+  @media print {
+    .lang-switcher { display: none; }
+    body { background: #ffffff; color: #111111; font-size: 9.8pt; line-height: 1.58; }
+    .wrap { padding: 4px 4px 10px; max-width: 100%; }
+    .subtitle-meta, figure, pre { background: #f8f9fb; border-color: #cccccc; color: #111111; }
+    figcaption, .subtitle-meta { color: #333333; }
+    .meta-badge { color: #1b3a6b; background: #eef1f7; border-color: #9aa7bd; }
+    blockquote { background: #f8f5ec; color: #111111; border-left-color: #b57a00; }
+    h2 { margin-top: 26px; }
+    figure { margin: 18px 0; }
+    li { margin: 5px 0; }
+    h1, h2, h3 { color: #111111; break-after: avoid; }
+    th { background: #eef1f7; color: #111111; }
+    code { color: #003366; }
+    a { color: #0044aa; }
+    figure, pre, table { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="lang-switcher" aria-label="Language selector">
+    <span class="lbl">Language:</span>
+    <a class="active" href="essay.html">English</a>
+    <a href="essay.zh.html">简体中文</a>
+    <a href="essay.fr.html">Français</a>
+  </nav>
+  <div class="meta-badge">JSP-000007 · MATHDB #316224 · EXPOSITION ESSAY</div>
+  <h1>From Rubber-Band Loops to 28,773 Machine-Checked Files: The Three-Dimensional Poincaré Conjecture and Its 2026 Lean 4 Formalization</h1>
+  <div class="subtitle-meta">
+    <strong>Problem:</strong> Three-Dimensional Poincaré Conjecture (<a href="https://github.com/TheJustinSunPrize/awards/blob/main/problems/catalog-0001-0100.md#JSP-000007">JSP-000007</a> · <a href="https://mathdb.com/p/316224/poincare-conjecture">MathDB #316224</a>)<br />
+    <strong>Mathematical Proof:</strong> Grigori Perelman (2002–2003), building on Richard Hamilton's Ricci Flow Program<br />
+    <strong>Lean 4 Formalization (Upstream):</strong> Ziyang Qin, Yuan Liao, Ayush Khaitan, &amp; Bennett Chow (2026, <a href="https://arxiv.org/abs/2609.33842"><code>arXiv:2609.33842</code></a>, <a href="https://github.com/qinz1yang/differential-geometry"><code>qinz1yang/differential-geometry</code></a>: <code>v0.1.3</code> 2026-09-27; <code>v0.1.5</code> preview 2026-10-09 on Lean/Mathlib <code>v4.35.0-rc3</code>, 28,773 <code>.lean</code> files)<br />
+    <strong>MathDB-Verified Revision:</strong> <a href="https://github.com/liao9yuan/differential-geometry-mathdb/tree/mathdb-poincare-v0.1.3"><code>liao9yuan/differential-geometry-mathdb</code></a> (<code>mathdb-poincare-v0.1.3</code>, commit <code>9f65eaf95b9ff5f1b39cfb2d2d24e51aed891568</code>, Lean/Mathlib <code>v4.33.1</code>, 14,234 modules / 22,902 Lake jobs, proving frozen target <code>FtpEvalBench.YPoincare_poincare_conjecture</code>)
+  </div>
+
+  <h2>Abstract</h2>
+  <p>For nearly a century, Henri Poincaré's 1904 question—whether every closed, simply connected three-dimensional manifold is topologically a three-sphere—stood as the central test of our ability to classify three-dimensional space. Paradoxically, higher dimensions ($n \ge 5$ and $n = 4$) fell first, leaving dimension three trapped between combinatorial chaos and geometric rigidity. The decisive breakthrough came not from purely topological cutting-and-pasting, but from treating the shape of space itself as a diffusive physical system: Richard Hamilton's <strong>Ricci flow</strong> ($\partial_t g = -2\,\mathrm{Ric}(g)$), completed by Grigori Perelman's 2002–2003 papers introducing entropy monotonicity, $\kappa$-non-collapsing, canonical neighborhood classification, controlled surgery across neck singularities, and finite-time extinction.</p>
+  <p>More than two decades later, in September 2026, a second watershed occurred: Ziyang Qin, Yuan Liao, Ayush Khaitan, and Bennett Chow completed a full, <code>sorry</code>-free formalization of both the smooth and topological three-dimensional Poincaré conjectures in <strong>Lean 4</strong> (initially released as <code>v0.1.3</code> on September 27, 2026 alongside <code>arXiv:2609.33842</code>, and expanded by October 9, 2026 in the <code>v0.1.5</code> preview to <code>28,773</code> <code>.lean</code> files across differential geometry, parabolic PDEs, spectral theory, Ricci flow with surgery, geometrization, and Moise's smoothing theorem). Their adapted <code>v0.1.3</code> submission fork (<code>liao9yuan/differential-geometry-mathdb</code>, commit <code>9f65eaf9</code>, <code>14,234</code> project modules) passed MathDB verification against the frozen homotopy-sphere target on November 11, 2026 and earned the inaugural <strong>Justin Sun Prize &times; MathDB</strong> Lean formalization award on November 25, 2026. This exposition guides readers from the topological intuition of Poincaré's 1904 mistake, through the analytic engine of Ricci flow with surgery, to the exact module architecture, the frozen MathDB target, and the epistemic scope of what Lean's kernel certifies.</p>
+
+  <h2>1. Poincaré's 1904 Question and the Failure of Homology</h2>
+  <p>In his 1900 <em>Second Complement to Analysis Situs</em>, Henri Poincaré conjectured that a closed, connected $n$-manifold with the same homology groups as the $n$-sphere $S^n$ must be homeomorphic to $S^n$. Four years later, in his 1904 <em>Fifth Complement</em>, Poincaré refuted his own conjecture by constructing a striking three-dimensional counterexample—now known as the <strong>Poincaré homology sphere</strong> $\Sigma^3$—and immediately replaced it with the sharper question that bears his name.</p>
+
+  <figure>
+    <img src="figures/fig1_hopf_s3.png" alt="Hopf Fibration of S^3" />
+    <figcaption><strong>Figure 1.</strong> Stereographic projection of the Hopf fibration $S^1 \hookrightarrow S^3 \to S^2$. Nested tori decompose into mutually linked Villarceau circles, illustrating the rich global geometry of the three-sphere $S^3 \subset \mathbb{R}^4$.</figcaption>
+  </figure>
+
+  <h3>1.1 Homology vs. the Fundamental Group</h3>
+  <p>Suppose $M$ is a closed, connected three-manifold without boundary. Homology $H_*(M;\mathbb{Z})$ counts $k$-dimensional cycles modulo boundaries; it is inherently <strong>abelian</strong>. When $M = \Sigma^3 = \mathrm{SO}(3)/I$ (the quotient of the 3D rotation group, or equivalently $\mathrm{SU}(2)/2I$, where $2I \subset \mathrm{SU}(2)$ is the <strong>binary icosahedral group</strong> of order $120$), its fundamental group is:</p>
+  <p>$$\pi_1(\Sigma^3) \cong 2I \cong \mathrm{SL}(2, \mathbb{F}_5).$$</p>
+  <p>Because $2I$ is a <strong>perfect group</strong>—meaning it equals its own commutator subgroup $[2I, 2I] = 2I$—its abelianization vanishes:</p>
+  <p>$$H_1(\Sigma^3; \mathbb{Z}) \cong \pi_1(\Sigma^3)^{\mathrm{ab}} = 2I / [2I, 2I] = 0.$$</p>
+  <p>By Poincaré duality and the Hurewicz theorem, $\Sigma^3$ therefore possesses the exact same homology groups as $S^3$:</p>
+  <p>$$H_0(\Sigma^3) \cong \mathbb{Z}, \quad H_1(\Sigma^3) = 0, \quad H_2(\Sigma^3) = 0, \quad H_3(\Sigma^3) \cong \mathbb{Z}.$$</p>
+  <p>Yet $\Sigma^3 \not\cong S^3$, because $\pi_1(\Sigma^3)$ has order $120$ while $\pi_1(S^3) = 1$.</p>
+
+  <h3>1.2 The Lasso Test and the Exact Statement</h3>
+  <p>Intuitively, a space is <strong>simply connected</strong> ($\pi_1(M) = 1$) if every closed loop drawn inside $M$ can be continuously contracted to a single point without leaving $M$. On a two-sphere $S^2$, every lasso slides smoothly off to a point ($\pi_1(S^2) = 0$). On a torus $T^2$, a loop encircling the tube or the central hole catches irrevocably ($\pi_1(T^2) \cong \mathbb{Z}^2$).</p>
+
+  <figure>
+    <img src="figures/fig2_lasso_test.png" alt="Lasso Test on S^2 vs T^2" />
+    <figcaption><strong>Figure 2.</strong> The fundamental-group "lasso test": on $S^2$ (left), any closed loop shrinks continuously to a point; on $T^2$ (right), poloidal and toroidal loops catch around the central cavity.</figcaption>
+  </figure>
+
+  <p>Poincaré's 1904 question asks whether triviality of $\pi_1$ characterizes the three-sphere:</p>
+  <blockquote><strong>Three-Dimensional Poincaré Conjecture (Topological Form).</strong> <em>Every compact, Hausdorff, boundaryless, simply connected topological three-manifold $M$ is homeomorphic to the unit three-sphere $S^3 = \{x \in \mathbb{R}^4 : \|x\| = 1\}$.</em></blockquote>
+  <p>In Lean 4's Mathlib formulation (the exact target proved in <code>DifferentialGeometry/Topology/ThreeManifold/Poincare.lean</code>), this reads:</p>
+<pre><code>theorem poincare_conjecture
+    (M : Type u) [TopologicalSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
+    [T2Space M] [CompactSpace M] [SimplyConnectedSpace M] :
+    Nonempty (M ≃ₜ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)</code></pre>
+
+  <h2>2. Why Dimension Three Was the Last Holdout</h2>
+  <p>At first glance, higher dimensions seem harder. Yet the generalized Poincaré conjecture was solved <em>downward</em> in dimension:</p>
+  <table>
+    <thead><tr><th>Dimension</th><th>Category</th><th>Breakthrough</th><th>Key Obstacle / Tool</th></tr></thead>
+    <tbody>
+      <tr><td>$n = 2$</td><td><code>TOP</code> / <code>DIFF</code></td><td>Classical (19th century)</td><td>Classification of surfaces via Euler characteristic $\chi = 2 - 2g$</td></tr>
+      <tr><td>$n \ge 5$</td><td><code>DIFF</code> / <code>PL</code> / <code>TOP</code></td><td><strong>Stephen Smale (1961)</strong>, Stallings, Newman</td><td><strong>Whitney trick</strong> has room ($2 + 2 &lt; 5$) to cancel intersections via embedded 2-disks; $h$-cobordism theorem</td></tr>
+      <tr><td>$n = 4$</td><td><code>TOP</code> only</td><td><strong>Michael Freedman (1982)</strong></td><td>Infinite Casson handles substitute for missing Whitney disks (note: <em>smooth</em> 4D Poincaré remains open!)</td></tr>
+      <tr><td><strong>$n = 3$</strong></td><td><strong><code>DIFF</code> &amp; <code>TOP</code></strong></td><td><strong>Grigori Perelman (2002–2003)</strong></td><td>No room for Whitney disks ($2 + 2 &gt; 3$); topological knots and ambient complexity defeat pure handle theory</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.1 Bridging <code>TOP</code> and <code>DIFF</code>: Moise's Theorem</h3>
+  <p>In dimension $n \ge 4$, topological (<code>TOP</code>) and smooth (<code>DIFF</code>) structures diverge dramatically (e.g., $\mathbb{R}^4$ admits uncountably many exotic smooth structures). Dimension three enjoys a crucial structural miracle established by <strong>Edwin Moise (1952)</strong>: every topological three-manifold admits an essentially unique piecewise-linear (<code>PL</code>) triangulation, and hence a compatible $C^\infty$ smooth structure.</p>
+  <p>This theorem is indispensable if one intends to attack the topological Poincaré conjecture using Riemannian geometry and partial differential equations (which require smooth metrics). Remarkably, the 2026 Lean 4 proof does not assume Moise's theorem as an axiom: it formalizes Moise's smoothing pipeline from scratch (<code>exists_isManifold_three</code> in <code>Moise352Producer.lean</code>, spanning 2,804 <code>.lean</code> files of planar Jordan–Schoenflies PL moves and three-dimensional chart gluing) to lift a purely topological 3-manifold <code>[ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]</code> into a smooth manifold <code>[IsManifold (𝓡 3) ∞ M]</code>.</p>
+
+  <h3>2.2 Thurston's Geometrization Horizon</h3>
+  <p>In the 1970s–1980s, William Thurston embedded the Poincaré conjecture inside a sweeping vision: every compact orientable 3-manifold can be cut along embedded 2-spheres (prime decomposition) and incompressible tori (JSJ decomposition) into pieces, each admitting one of <strong>eight homogeneous Thurston geometries</strong> ($S^3, \mathbb{E}^3, \mathbb{H}^3, S^2 \times \mathbb{R}, \mathbb{H}^2 \times \mathbb{R}, \widetilde{\mathrm{SL}_2(\mathbb{R})}, \mathrm{Nil}, \mathrm{Sol}$). If $M$ is simply connected, no hyperbolic, flat, or product piece with infinite fundamental group can survive—leaving only $S^3$.</p>
+
+  <h2>3. Hamilton's Ricci Flow Program (1982–1999)</h2>
+  <p>In 1982, Richard Hamilton proposed an audacious analytic path to Thurston's program: equip a smooth closed 3-manifold $(M, g_0)$ with an arbitrary initial Riemannian metric and deform the metric by a geometric heat equation—the <strong>Ricci flow</strong>:</p>
+  <p>$$\frac{\partial}{\partial t} g_{ij}(t) = -2\,\mathrm{Ric}_{ij}(g(t)), \qquad g(0) = g_0.$$</p>
+
+  <figure>
+    <img src="figures/fig3_ricci_smoothing.png" alt="Ricci Flow Smoothing" />
+    <figcaption><strong>Figure 3.</strong> Conceptual evolution under Ricci flow: regions of high positive scalar curvature (amber) shrink and relax, while negatively curved saddles (cyan) expand, smoothing metric irregularities toward round constant curvature.</figcaption>
+  </figure>
+
+  <h3>3.1 Why It Acts Like Heat Diffusion—and Why Gauge Fixing Is Needed</h3>
+  <p>In harmonic coordinates around any point $p \in M$, the Ricci tensor expands as:</p>
+  <p>$$\mathrm{Ric}_{ij} = -\frac{1}{2}\,\Delta_g g_{ij} + \text{lower-order quadratic terms in }\partial g.$$</p>
+  <p>Thus $\partial_t g = -2\,\mathrm{Ric}$ looks tantalizingly like $\partial_t g \approx \Delta_g g$—a heat equation for the metric tensor! Intuitively, just as heat flow evens out hot spikes and cold troughs in temperature, Ricci flow shrinks positively curved bumps and swells negatively curved necks.</p>
+  <p>However, because $\mathrm{Ric}(g)$ is invariant under diffeomorphisms $\varphi \in \mathrm{Diff}(M)$, the linearized symbol of $-2\mathrm{Ric}$ vanishes along tangent directions generated by infinitesimal diffeomorphisms, making the raw PDE <strong>weakly parabolic</strong> rather than strictly parabolic. In 1983, Dennis DeTurck resolved this via the <strong>Ricci–DeTurck trick</strong>: fix a background metric $\bar{g}$ and evolve $\tilde{g}(t)$ by adding a Lie derivative term $\mathcal{L}_{W(t)}\tilde{g}(t)$ with $W^k = \tilde{g}^{ij}(\tilde{\Gamma}^k_{ij} - \bar{\Gamma}^k_{ij})$. This cancels the degenerate diffeomorphism directions, turning the equation into a strictly parabolic quasilinear system with guaranteed short-time existence and uniqueness. Solving the ODE for the flow of $-W$ then pulls $\tilde{g}(t)$ back to the true Ricci flow $g(t)$.</p>
+
+  <h3>3.2 Hamilton's Three-Dimensional Curvature Arsenal</h3>
+  <p>In his landmark 1982 paper, Hamilton proved that any closed 3-manifold admitting a metric with strictly positive Ricci curvature ($\mathrm{Ric}(g_0) &gt; 0$) evolves under normalized Ricci flow to a round metric of constant positive sectional curvature, hence must be diffeomorphic to a spherical space form $S^3 / \Gamma$. For simply connected $M$, $\Gamma = 1$ and $M \cong S^3$.</p>
+  <p>For <em>arbitrary</em> initial metrics $g_0$ (which necessarily possess mixed positive and negative curvature), three analytical pillars developed by Hamilton became the backbone of Perelman's proof—and each sits inside the 2026 Lean 4 library:</p>
+  <ol>
+    <li><strong>Hamilton–Ivey Pinching Estimate (1993)</strong>: In dimension three, the Weyl tensor vanishes identically, so the full Riemann curvature operator $\mathrm{Rm}$ is algebraically controlled by $\mathrm{Ric}$ and scalar curvature $R$. Under Ricci flow on a closed 3-manifold with $\min \nu(0) \ge -1$, the lowest eigenvalue $\nu$ of $\mathrm{Rm}$ satisfies:
+    $$R \ge (-\nu)\bigl[\ln(-\nu) + \ln(1+t) - 3\bigr] \qquad \text{whenever } \nu &lt; 0.$$
+    Crucially, wherever curvature blows up ($R \to +\infty$), any negative curvature becomes negligible compared to positive curvature: <strong>ancient high-curvature regions are asymptotically nonnegatively curved</strong> ($\sec \ge 0$)!</li>
+    <li><strong>Shi's Derivative Estimates (1989)</strong>: Once $|\mathrm{Rm}| \le K$ on $M \times [0, T]$, every covariant derivative $|\nabla^m \mathrm{Rm}|$ is automatically bounded by $C_m(K, t)$, giving precompactness of pointed rescaled flows (Hamilton's compactness theorem).</li>
+    <li><strong>Hamilton's Matrix Harnack Inequality (1993)</strong>: On complete solutions with bounded nonnegative curvature operator, a quadratic differential expression in $\mathrm{Rm}, \nabla \mathrm{Rm}, \nabla^2 R$ remains nonnegative, forcing $\partial_t R + \frac{R}{t} \ge 0$ and classifying blow-up limits.</li>
+  </ol>
+
+  <h3>3.3 The Roadblock of the 1990s: Singularity Formation &amp; the Cigar</h3>
+  <p>If $(M, g_0)$ is simply connected yet shaped like a thick dumbbell (two large spheres connected by a thin cylindrical neck $S^2 \times I$), the positive curvature of the $S^2$ cross-section along the neck drives it to pinch off at a finite time $T_1 &lt; \infty$ while the outer bells remain macroscopic. Worse, Hamilton could not rule out two terrifying pathologies as $t \to T_1$:</p>
+  <ul>
+    <li><strong>Local collapsing</strong>: Could curvature remain bounded relative to $r^{-2}$ while the volume of geodesic balls $\mathrm{Vol}(B(x,r))$ collapses to zero? If so, pointed Gromov–Hausdorff limits drop in dimension and blow up uncontrollably.</li>
+    <li><strong>Cigar solitons</strong>: Could a blow-up limit look like Hamilton's <strong>cigar soliton</strong> $\Sigma_{\mathrm{cigar}} \times \mathbb{R}$—an asymptotically flat, needle-like steady soliton whose tip collapses and defeats finite-time surgery?</li>
+  </ul>
+  <p>For nearly a decade, Ricci flow stalled at this wall.</p>
+
+  <h2>4. Perelman's Revolution (2002–2003)</h2>
+  <p>In three preprints posted to arXiv between November 2002 and July 2003 (<code>math/0211159</code>, <code>math/0303109</code>, <code>math/0307245</code>), Grigori Perelman dismantled every analytic obstruction in Hamilton's program.</p>
+
+  <h3>4.1 The $\mathcal{F}$- and $\mathcal{W}$-Entropy Functionals &amp; $\kappa$-Non-Collapsing</h3>
+  <p>Previously, Ricci flow was viewed as a non-variational parabolic flow. Perelman discovered that after coupling $g$ to a scalar potential $f$ and backward time scale $\tau &gt; 0$ ($\partial_t \tau = -1$), Ricci flow becomes a <strong>gradient flow</strong> for two new Lyapunov functionals.</p>
+  <p>The scale-invariant <strong>$\mathcal{W}$-entropy functional</strong> is defined by:</p>
+  <p>$$\mathcal{W}(g, f, \tau) = \int_M \left[ \tau \left( R + |\nabla f|^2 \right) + f - n \right] (4\pi\tau)^{-n/2} e^{-f}\, dV_g,$$</p>
+  <p>subject to the probability constraint $\int_M (4\pi\tau)^{-n/2} e^{-f}\, dV_g = 1$. Along the coupled flow where $u = (4\pi\tau)^{-n/2}e^{-f}$ satisfies the <strong>conjugate heat equation</strong> $(-\partial_t - \Delta + R)u = 0$, Perelman proved the exact monotonicity formula:</p>
+  <p>$$\frac{d}{dt}\,\mathcal{W}(g, f, \tau) = 2\tau \int_M \left| \mathrm{Ric} + \nabla^2 f - \frac{1}{2\tau} g \right|^2 (4\pi\tau)^{-n/2} e^{-f}\, dV_g \;\ge\; 0.$$</p>
+  <p>Equality holds if and only if $(M, g)$ is a <strong>shrinking Ricci soliton</strong> ($\mathrm{Ric} + \nabla^2 f = \frac{1}{2\tau}g$). By testing $\mathcal{W}$ against bump functions supported on any small ball $B_g(x, r)$ whose volume ratio $\mathrm{Vol}(B_g(x,r))/r^n$ were too tiny, Perelman obtained an immediate contradiction with monotonicity! This established the celebrated <strong>$\kappa$-non-collapsing theorem</strong>: on finite time intervals, wherever $|\mathrm{Rm}| \le r^{-2}$ on $B(x,r)$, the volume satisfies:</p>
+  <p>$$\mathrm{Vol}_g(B_g(x, r)) \ge \kappa\, r^n.$$</p>
+  <p>Because the product $\Sigma_{\mathrm{cigar}} \times \mathbb{R}$ is $\kappa$-collapsed at large scales, <strong>the cigar soliton was eliminated in one stroke</strong>.</p>
+
+  <h3>4.2 Canonical Neighborhoods &amp; Ricci Flow with Surgery</h3>
+  <p>Combining $\kappa$-non-collapsing, Hamilton–Ivey pinching ($\sec \ge 0$ in ancient limits), and Hamilton's Harnack inequality, Perelman classified <em>every</em> high-curvature region in dimension 3 (<strong>Canonical Neighborhood Theorem</strong>): any point with sufficiently large scalar curvature $R(x, t) \ge r_0^{-2}$ lies inside a neighborhood modeled (up to $\varepsilon$-precision after rescaling) on one of just three local geometries:</p>
+  <ol>
+    <li>An <strong>$\varepsilon$-neck</strong>: isometric after scaling to a piece of the round cylinder $S^2 \times (-\varepsilon^{-1}, \varepsilon^{-1})$;</li>
+    <li>An <strong>$\varepsilon$-cap</strong>: a smooth cap diffeomorphic to $B^3$ or $\mathbb{R}P^3 \setminus \overline{B^3}$ closing off a neck (e.g., the Bryant soliton tip); or</li>
+    <li>A closed manifold of <strong>positive sectional curvature</strong> ($C$-component), which by Hamilton's 1982 theorem is already diffeomorphic to $S^3/\Gamma$.</li>
+  </ol>
+
+  <figure>
+    <img src="figures/fig4_neck_pinch_surgery.png" alt="Neck Pinch and Surgery" />
+    <figcaption><strong>Figure 4.</strong> Neck-pinch singularity and Perelman surgery: as scalar curvature concentrates in a thin cylindrical $\varepsilon$-neck (molten amber), surgery cuts along two $S^2$ cross-sections (cyan rings) and glues in smoothed standard 3-ball caps.</figcaption>
+  </figure>
+
+  <p>Armed with this structural map, Perelman defined <strong>Ricci flow with surgery</strong> (<code>math/0303109</code>):</p>
+  <ul>
+    <li>Evolve the smooth flow until curvature blows up at the first singular time $T_1$.</li>
+    <li>Identify the union of all high-curvature regions. Any closed component entirely covered by canonical neighborhoods is already known topologically (a spherical space form or $S^2 \times S^1$ bundle) and can be discarded and recorded.</li>
+    <li>All remaining singular horns terminate in deep $\varepsilon$-necks. Slice across an $\varepsilon$-neck along an embedded $S^2$, discard the degenerate singular horn tip, and glue in a <strong>standard capped 3-ball</strong> $B^3$ whose metric smoothly interpolates to the round cylinder while preserving $\kappa$-non-collapsing and Hamilton–Ivey pinching.</li>
+    <li>Crucially, Perelman proved that each surgery removes at least a uniform positive quantum of volume (relative to the surgery scale $\delta(t)$), ensuring <strong>surgery times cannot accumulate</strong>—only finitely many surgeries occur in any finite time interval $[0, T]$.</li>
+  </ul>
+
+  <h3>4.3 Finite-Time Extinction on Simply Connected Manifolds</h3>
+  <p>The surgical flow proves Thurston's entire <strong>Geometrization Conjecture</strong> as $t \to \infty$. However, for a <strong>simply connected</strong> 3-manifold $M$, Perelman delivered an even cleaner finale in his third paper (<code>math/0307245</code>): <strong>the flow goes extinct completely in finite time!</strong></p>
+  <p>Consider the nontrivial homotopy class of $S^3$ (or for a general simply connected prime summand, a nontrivial degree-1 sweepout $\Lambda$ of 2-spheres filling $M$). Define the <strong>Colding–Minicozzi sweepout width</strong> $W(g(t))$ as the infimum, over all sweepout maps $\sigma: S^2 \times [0,1] \to M$ in $\Lambda$, of the maximum area of any slice:</p>
+  <p>$$W(g(t)) = \inf_{\sigma \in \Lambda} \max_{s \in [0,1]} \mathrm{Area}_{g(t)}(\sigma(S^2 \times \{s\})).$$</p>
+  <p>By computing the evolution of minimal-2-sphere area along Ricci flow and analyzing how surgeries affect $W(t)$ (surgeries only discard or disconnect $S^2$ necks, <em>decreasing</em> or preserving the topological complexity of sweepouts), Perelman (and independently Colding–Minicozzi) showed that $W(t)$ satisfies the differential inequality:</p>
+  <p>$$\frac{d^+}{dt}\, W(g(t)) \le -4\pi + \frac{3}{4\bigl(t + \frac{1}{4}\bigr)}\, W(g(t)) \qquad \text{(schematic logarithmic decay rate)}.$$</p>
+  <p>The strictly negative $-4\pi$ driving term—coming from the Gauss–Bonnet theorem $\int_{S^2} K\, dA = 4\pi$ on minimal 2-spheres—forces $W(t)$ to hit <strong>$0$ in finite time $T_{\mathrm{ext}} &lt; \infty$</strong>, leaving behind the <strong>empty manifold $\emptyset$</strong>!</p>
+
+  <figure>
+    <img src="figures/fig5_extinction_spheres.png" alt="Finite-Time Extinction" />
+    <figcaption><strong>Figure 5.</strong> Post-surgery spherical components evolve smoothly under Ricci flow toward finite-time extinction ($W(t) \to 0$). Running the finitely many $S^2$-cap surgeries backward reconstructs $M$ as a connected sum of spherical factors—for simply connected $M$, forcing $M \cong S^3$.</figcaption>
+  </figure>
+
+  <p>Working backward from the empty manifold through finitely many controlled $S^2$-neck surgeries, $M$ must be a finite connected sum of the closed spherical space forms discarded along the way. Since $\pi_1(M) = 1$, every prime summand must have trivial fundamental group, hence every summand is $S^3$, and $S^3 \# \cdots \# S^3 \cong S^3$.</p>
+
+  <h2>5. From Human Verification to Machine Certification (2006–2026)</h2>
+  <p>Perelman's three arXiv preprints were famously terse—roughly 70 pages combined for a theorem requiring years of PDE and geometric-analysis background to unpack. Between 2006 and 2008, independent human verification teams led by <strong>Bruce Kleiner and John Lott</strong> (<code>math/0605667</code>), <strong>John Morgan and Gang Tian</strong> (<code>math/0607607</code>), and <strong>Huai-Dong Cao and Xi-Ping Zhu</strong> wrote hundreds of pages filling in every analytical detail. Yet human peer review always carries a subtle social element: trust rests on a relatively small circle of geometric analysts checking delicate surgery bounds by hand.</p>
+
+  <h3>5.1 The 2026 Lean 4 Formalization (<code>arXiv:2609.33842</code>)</h3>
+  <p>On September 27, 2026, <strong>Ziyang Qin</strong> (Cornell Math+AI Lab), <strong>Yuan Liao</strong> (UC San Diego), <strong>Ayush Khaitan</strong> (Princeton University), and <strong>Bennett Chow</strong> (UC San Diego) released <a href="https://arxiv.org/abs/2609.33842"><code>arXiv:2609.33842</code></a> alongside the open-source Lean 4 library <a href="https://github.com/qinz1yang/differential-geometry"><code>qinz1yang/differential-geometry</code></a> (<code>v0.1.3</code> preview, commit <code>7a48598d</code>). Subsequent rapid releases added high-dimensional Poincaré (<code>v0.1.4</code>, October 5, 2026) and Thurston's geometrization conjecture plus Mostow–Prasad rigidity (<code>v0.1.5</code> preview, commit <code>bafefb7c</code>, October 9, 2026, pinned to Lean &amp; Mathlib <code>v4.35.0-rc3</code>). On November 11, 2026, MathDB marked the adapted <code>v0.1.3</code> submission fork <strong>Lean verified</strong>, and on November 25, 2026, The Justin Sun Prize and MathDB conferred their inaugural pilot Lean formalization award (<code>JSP-000007</code>) on the four authors (with Qin and Liao noted as equal lead contributors).</p>
+
+  <figure>
+    <img src="figures/fig6_lean_crystal_tower.png" alt="Lean 4 Crystal Proof Tower" />
+    <figcaption><strong>Figure 6.</strong> Architectural metaphor of the <code>qinz1yang/differential-geometry</code> Lean 4 library (reaching 28,773 <code>.lean</code> files by <code>v0.1.5</code>): foundational analysis, Sobolev/spectral theory, comparison geometry, Moise smoothing, and Ricci flow with surgery converging cleanly into the top-level theorem <code>poincare_conjecture</code>.</figcaption>
+  </figure>
+
+  <p>Inspection of the upstream <code>qinz1yang/differential-geometry</code> repository (<code>v0.1.5</code> tree) reveals a monumental formal engineering achievement: <strong>30,874 total files</strong>, of which <strong>28,773 are <code>.lean</code> source files</strong> (while the narrower <code>v0.1.3</code> Poincaré closure verified on MathDB comprises <code>14,234</code> project modules / <code>22,902</code> Lake jobs). Rather than proving only a special smooth toy case, the authors built an end-to-end geometric analysis backbone:</p>
+
+  <table>
+    <thead><tr><th>Subsystem (<code>DifferentialGeometry/...</code>)</th><th style="text-align:right;"><code>.lean</code> Files</th><th>Key Formalized Machinery</th></tr></thead>
+    <tbody>
+      <tr><td><strong><code>Geometry/Flow</code></strong></td><td style="text-align:right;"><strong>7,633</strong></td><td>DeTurck–Ricci equivalence, scalar curvature evolution, Hamilton–Ivey pinching (<code>DimensionThree/HamiltonIvey/{Pinching,RegionTransfer,RoundPinchingCone}.lean</code> &amp; <code>Analysis/ODE/HamiltonIvey.lean</code>), Shi estimates (<code>TimeWeighted.lean</code>), Hamilton Matrix Harnack (<code>MatrixHarnack.lean</code>), Perelman $\mathcal{W}$-entropy (<code>PerelmanV.lean</code>), canonical neighborhoods, surgery existence &amp; finite-time extinction (<code>exists_poincare_controlled_extinction</code>)</td></tr>
+      <tr><td><strong><code>Topology/PiecewiseLinear</code></strong></td><td style="text-align:right;"><strong>2,804</strong></td><td>Moise's 1952 theorem (<code>Moise352Producer.lean</code>): polygonal Jordan/Schoenflies moves, ambient PL isotopy, and smoothing of arbitrary compact 3-manifolds (<code>exists_isManifold_three</code>)</td></tr>
+      <tr><td><strong><code>Topology/ThreeManifold</code></strong></td><td style="text-align:right;"><strong>2,021</strong></td><td>Orientation from simple connectivity, prime/connected-sum reconstruction, <code>smooth_poincare_conjecture</code> &amp; <code>poincare_conjecture</code> (<code>Poincare.lean</code>)</td></tr>
+      <tr><td><strong><code>Geometry/Collapse</code></strong></td><td style="text-align:right;"><strong>1,981</strong></td><td>Gromov–Hausdorff collapse theory, Alexandrov/Cheeger–Colding local geometry</td></tr>
+      <tr><td><strong><code>Geometry/Metric</code> &amp; <code>Comparison</code></strong></td><td style="text-align:right;"><strong>2,411</strong></td><td>Metric completion, Bonnet–Myers diameter bound, Bishop–Gromov volume comparison</td></tr>
+      <tr><td><strong><code>Analysis/Parabolic</code>, <code>Spectral</code>, <code>Sobolev</code>, <code>Elliptic</code>, <code>Integration</code></strong></td><td style="text-align:right;"><strong>2,925</strong></td><td>Strong parabolic maximum principles (scalar, cone, symmetric tensor), Li–Yau &amp; Hamilton Harnack inequalities, Schauder regularity, chart-invariant divergence theorem, Bochner–Weitzenböck formulas, compact Laplacian resolvent, $H^k/W^{k,p}$ Sobolev towers, Moser tame estimates</td></tr>
+      <tr><td><strong><code>Geometry/MinimalSurface</code></strong></td><td style="text-align:right;"><strong>405</strong></td><td>Minimal 2-spheres, sweepout width evolution under surgery (<code>SurgeryWidthEvolution.lean</code>)</td></tr>
+      <tr><td><strong>Other modules</strong> (<code>Manifold</code>, <code>ODE</code>, <code>Curvature</code>, <code>Hyperbolic</code>, etc.)</td><td style="text-align:right;"><strong>8,593</strong></td><td>Smooth ODE flow dependence, Mostow–Prasad rigidity, full Geometrization (<code>Geometrization.lean</code>), $n \ge 5$ Generalized Poincaré (<code>PoincareHighDim.lean</code>)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 Line-by-Line Walkthrough of the Top-Level Proof (<code>Poincare.lean</code>)</h3>
+  <p>Remarkably, because all foundational and analytical lemmas are modularly encapsulated, the final file <a href="https://github.com/qinz1yang/differential-geometry/blob/main/DifferentialGeometry/Topology/ThreeManifold/Poincare.lean"><code>DifferentialGeometry/Topology/ThreeManifold/Poincare.lean</code></a> compresses the culmination of a century of mathematics into <strong>just two concise theorems</strong>:</p>
+<pre><code>theorem smooth_poincare_conjecture
+    (M : Type u) [TopologicalSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M] [IsManifold (𝓡 3) ∞ M]
+    [T2Space M] [CompactSpace M] [SimplyConnectedSpace M] :
+    Nonempty (M ≃ₘ⟮𝓡 3, 𝓡 3⟯ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) := by
+  -- 1. Equip smooth manifold M with a smooth Riemannian metric g
+  obtain ⟨g⟩ := Geometry.nonempty_smoothRiemannianMetric (I := 𝓡 3) (M := M)
+  -- 2. Simple connectivity forces orientability (π₁ = 1 => trivial first Stiefel-Whitney class)
+  obtain ⟨o⟩ := Manifold.exists_manifoldOrientation_of_simply_connected
+    (E := EuclideanSpace ℝ (Fin 3)) (M := M) (n := 3) (by simp)
+  -- 3. Run Ricci flow with surgery from (M, g) to finite-time controlled extinction
+  obtain ⟨W⟩ := PDE.RicciFlow.Surgery.exists_poincare_controlled_extinction
+    { Carrier := M, orientation := o } g
+  -- 4. Backward surgery reconstruction from the empty manifold yields M ≃_smooth S³
+  exact W.nonempty_diffeomorph_sphere
+
+theorem poincare_conjecture
+    (M : Type u) [TopologicalSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
+    [T2Space M] [CompactSpace M] [SimplyConnectedSpace M] :
+    Nonempty (M ≃ₜ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) := by
+  -- 5. Invoke Moise's smoothing theorem to install a compatible C^∞ atlas on topological M
+  obtain ⟨C, hC⟩ := PiecewiseLinear.exists_isManifold_three (M := M)
+  let := C
+  let : IsManifold (𝓡 3) ∞ M := hC
+  obtain ⟨f⟩ := smooth_poincare_conjecture M
+  exact ⟨f.toHomeomorph⟩</code></pre>
+
+  <h3>5.3 The Frozen MathDB Target (<code>Submission.solution : Problem.Target</code>)</h3>
+  <p>A crucial architectural detail distinguishes the upstream library from the exact artifact verified by MathDB on November 11, 2026. On MathDB <a href="https://mathdb.com/p/316224/poincare-conjecture"><code>#316224</code></a>, the frozen benchmark statement comes from <a href="https://github.com/mathdb-lean/problems/blob/26876961225fa83db241aa0d8b96f920cbc1c780/problems/millennium-poincare/YPoincare_poincare_conjecture.lean"><code>YPoincare_poincare_conjecture.lean</code></a> (<code>mathdb-lean/problems</code> commit <code>26876961</code>, source SHA-256 <code>9609b79bd21353e74225bf0e87777ec0a5da6ba3448846fd0ee07b531a596d91</code>), which formulates Poincaré's conjecture via <strong>homotopy equivalence to $S^3$</strong> (<code>M ≃ₕ 𝕊³</code>, without assuming <code>CompactSpace M</code> or <code>SimplyConnectedSpace M</code> upfront):</p>
+<pre><code>def ConjectureFor (n : ℕ) : Prop :=
+  ∀ (M : Type) [TopologicalSpace M] [T2Space M] [ChartedSpace (ℝ^n) M], M ≃ₕ 𝕊ⁿ → Nonempty (M ≃ₜ 𝕊ⁿ)
+
+abbrev Target : Prop :=
+    ConjectureFor 3</code></pre>
+  <p>To match this frozen statement without altering upstream proofs, Yuan Liao maintained <a href="https://github.com/liao9yuan/differential-geometry-mathdb/tree/mathdb-poincare-v0.1.3"><code>liao9yuan/differential-geometry-mathdb</code></a> (branch <code>mathdb-poincare-v0.1.3</code>, verified commit <code>9f65eaf95b9ff5f1b39cfb2d2d24e51aed891568</code>, pinned to MathDB's Lean/Mathlib <code>v4.33.1</code>). Built from upstream <code>v0.1.3</code> (<code>7a48598d</code>, <code>14,234</code> project modules / <code>22,902</code> Lake jobs), this fork backported the homotopy-sphere compactness bridge (<code>compactSpace_of_homotopyEquiv_sphere</code>) from <code>v0.1.4</code> and provided <code>Submission.lean</code>:</p>
+<pre><code>theorem solution : Problem.Target := by
+  intro M _ _ _ h
+  let : CompactSpace M :=
+    DifferentialGeometry.Topology.compactSpace_of_homotopyEquiv_sphere h
+  let : SimplyConnectedSpace (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :=
+    DifferentialGeometry.Topology.simplyConnectedSpace_sphere_of_two_le (by decide : 2 ≤ 3)
+  let : SimplyConnectedSpace M := h.simplyConnectedSpace
+  exact DifferentialGeometry.Topology.poincare_conjecture M</code></pre>
+  <p>Commit <code>9f65eaf9</code> applied strictly limited verifier-compatibility edits (removing five trailing <code>run_cmd</code> axiom-inspection blocks and turning two <code>private opaque</code> declarations in <code>Barrier.lean</code> and <code>Construction.lean</code> into <code>private theorem</code> / <code>private def</code>) while keeping <code>Submission.lean</code> and the underlying proofs untouched.</p>
+
+  <h3>5.4 Axiom Audit, Certification Scope, and Boundaries</h3>
+  <p>In Lean 4, running <code>#print axioms</code> inspects the entire transitive dependency tree. Both the upstream theorem <code>DifferentialGeometry.Topology.poincare_conjecture</code> and MathDB's <code>Submission.solution</code> depend exclusively on Lean's three standard classical foundations, with <strong>zero <code>sorryAx</code></strong> and <strong>zero ad-hoc assumptions</strong>:</p>
+<pre><code>'DifferentialGeometry.Topology.poincare_conjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Submission.solution' depends on axioms: [propext, Classical.choice, Quot.sound]</code></pre>
+  <p>Anyone with a workstation and Lean/Mathlib <code>v4.35.0-rc3</code> (or <code>v4.33.1</code> for the MathDB fork) can reproduce the build from source:</p>
+<pre><code>git clone https://github.com/qinz1yang/differential-geometry.git
+cd differential-geometry
+lake build DifferentialGeometry.Topology.ThreeManifold.Poincare</code></pre>
+  <p>At the same time, epistemic rigor requires stating <strong>what the Lean kernel check certifies and what it does not</strong>:</p>
+  <table>
+    <thead><tr><th>Scope</th><th>What Is Certified</th><th>What Is <em>Not</em> Certified by the Lean Kernel Alone</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Logical soundness</strong></td><td>Given the imported definitions and Lean 4/Mathlib axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>), <code>Submission.solution</code> and <code>poincare_conjecture</code> are valid, <code>sorry</code>-free proofs of their formal types.</td><td><strong>Semantic correspondence of internal definitions</strong>: Lean does not judge whether intermediate internal predicates (such as Ricci flow with surgery or PL smoothing definitions) capture textbook conventions; the library authors explicitly state that core definitions were human-verified.</td></tr>
+      <tr><td><strong>Frozen statement match</strong></td><td><code>Submission.solution : Problem.Target</code> compiles directly against the unmodified frozen <code>FtpEvalBench.YPoincare_poincare_conjecture</code> module; overlapping environment constants match in type, value, and universe parameters.</td><td><strong>Trusted Computing Base (TCB)</strong>: Correctness rests on the Lean 4 type checker, compiler, and standard Mathlib core remaining bug-free.</td></tr>
+      <tr><td><strong>Exposition audit</strong></td><td>Every statement, file path, commit SHA, and Lean snippet in this exposition was checked directly against the pinned GitHub repositories and official Justin Sun Prize / MathDB records.</td><td><strong>Local full rebuild</strong>: The exposition author inspected the pinned sources, compatibility reports, and MathDB verification record rather than executing a multi-hour clean <code>lake build</code> from scratch.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.5 Authorship, Provenance, and AI-Assistance Disclosure</h3>
+  <ul>
+    <li><strong>Original attribution</strong>: All mathematical theorems are due to Henri Poincaré, Edwin Moise, Stephen Smale, Michael Freedman, Richard Hamilton, Grigori Perelman, Tobias Colding, William Minicozzi, and the verification expositions of Kleiner–Lott and Morgan–Tian. The Lean 4 formalization is solely the work of <strong>Ziyang Qin, Yuan Liao, Ayush Khaitan, and Bennett Chow</strong> (together with listed contributors to <code>qinz1yang/differential-geometry</code> and Mathlib). This repository contributes <strong>exposition only</strong>.</li>
+    <li><strong>Claim traceability</strong>: Every mathematical, formalization, and record claim in this exposition is mapped to its primary source in <a href="CLAIMS.md"><code>CLAIMS.md</code></a>.</li>
+    <li><strong>AI-assistance disclosure</strong>: Generative AI tools assisted with editorial drafting, trilingual editorial translation and verification (English, Simplified Chinese, and French), provenance cross-checking, Blender 5.2 Cycles Python scene generation (<code>scripts/render_3d_assets.py</code>), instrumental background music synthesis (<code>scripts/generate_bgm.py</code>), and trilingual documentary voiceover synthesis (<code>Microsoft Edge neural TTS</code>: <code>en-US-BrianMultilingualNeural</code>, <code>zh-CN-YunyangNeural</code>, and <code>fr-FR-YvesNeural</code>, beat-aligned via <code>scripts/generate_voiceover.py</code>). All mathematical formulas, Lean source citations, translations, and visual/audio renders were verified against the primary files before publication.</li>
+  </ul>
+
+  <h2>6. References and Primary Sources</h2>
+  <ol>
+    <li><strong>Henri Poincaré (1904)</strong>, <em>Cinquième complément à l'analysis situs</em>, Rendiconti del Circolo Matematico di Palermo <strong>18</strong>, 45–110.</li>
+    <li><strong>Edwin E. Moise (1952)</strong>, <em>Affine structures in 3-manifolds. V. The triangulation theorem and Hauptvermutung</em>, Annals of Mathematics <strong>56</strong> (1), 96–114.</li>
+    <li><strong>Stephen Smale (1961)</strong>, <em>Generalized Poincaré's conjecture in dimensions greater than four</em>, Annals of Mathematics <strong>74</strong> (2), 391–406.</li>
+    <li><strong>Michael H. Freedman (1982)</strong>, <em>The topology of four-dimensional manifolds</em>, Journal of Differential Geometry <strong>17</strong> (3), 357–453.</li>
+    <li><strong>Richard S. Hamilton (1982)</strong>, <em>Three-manifolds with positive Ricci curvature</em>, Journal of Differential Geometry <strong>17</strong> (2), 255–306.</li>
+    <li><strong>Richard S. Hamilton (1993)</strong>, <em>The Harnack estimate for the Ricci flow</em>, Journal of Differential Geometry <strong>37</strong> (1), 225–243.</li>
+    <li><strong>Grigori Perelman (2002)</strong>, <em>The entropy formula for the Ricci flow and its geometric applications</em>, <a href="https://arxiv.org/abs/math/0211159"><code>arXiv:math/0211159</code></a>.</li>
+    <li><strong>Grigori Perelman (2003)</strong>, <em>Ricci flow with surgery on three-manifolds</em>, <a href="https://arxiv.org/abs/math/0303109"><code>arXiv:math/0303109</code></a>.</li>
+    <li><strong>Grigori Perelman (2003)</strong>, <em>Finite extinction time for the solutions to the Ricci flow on certain three-manifolds</em>, <a href="https://arxiv.org/abs/math/0307245"><code>arXiv:math/0307245</code></a>.</li>
+    <li><strong>Bruce Kleiner &amp; John Lott (2008 / 2006)</strong>, <em>Notes on Perelman's papers</em>, Geometry &amp; Topology <strong>12</strong>, 2587–2855 (<a href="https://arxiv.org/abs/math/0605667"><code>arXiv:math/0605667</code></a>).</li>
+    <li><strong>John W. Morgan &amp; Gang Tian (2007 / 2006)</strong>, <em>Ricci Flow and the Poincaré Conjecture</em>, Clay Mathematics Monographs <strong>3</strong> (<a href="https://arxiv.org/abs/math/0607607"><code>arXiv:math/0607607</code></a>).</li>
+    <li><strong>Tobias H. Colding &amp; William P. Minicozzi II (2005)</strong>, <em>Estimates for the extinction time for the Ricci flow on certain 3-manifolds and a question of Perelman</em>, J. Amer. Math. Soc. <strong>18</strong>, 561–569.</li>
+    <li><strong>Ziyang Qin, Yuan Liao, Ayush Khaitan, &amp; Bennett Chow (2026)</strong>, <em>A Lean Formalization of the Hamilton–Perelman Proof of the Three-Dimensional Poincaré Conjecture</em>, <a href="https://arxiv.org/abs/2609.33842"><code>arXiv:2609.33842</code></a> · Upstream Repository: <a href="https://github.com/qinz1yang/differential-geometry"><code>qinz1yang/differential-geometry</code></a> (<code>v0.1.3</code> / <code>v0.1.5</code>).</li>
+    <li><strong>The Justin Sun Prize &times; MathDB Record (<code>JSP-000007</code>)</strong>: <a href="https://github.com/TheJustinSunPrize/awards/blob/main/problems/catalog-0001-0100.md#JSP-000007">Catalog Entry</a> · <a href="https://mathdb.com/p/316224/poincare-conjecture">MathDB #316224</a> · <a href="https://github.com/TheJustinSunPrize/awards/blob/main/awards/README.md">Award Register</a> · <a href="https://github.com/TheJustinSunPrize/awards/issues/5558">Lean Claim #5558</a> &amp; <a href="https://github.com/TheJustinSunPrize/awards/pull/5639">PR #5639</a>.</li>
+    <li><strong>Yuan Liao (2026)</strong>, <em>MathDB-specific Poincaré submission fork</em>, <a href="https://github.com/liao9yuan/differential-geometry-mathdb/tree/mathdb-poincare-v0.1.3"><code>liao9yuan/differential-geometry-mathdb</code></a> (branch <code>mathdb-poincare-v0.1.3</code>, commit <code>9f65eaf95b9ff5f1b39cfb2d2d24e51aed891568</code>, <code>Submission.lean</code> &amp; <code>MATHDB_SUBMISSION.md</code>).</li>
+    <li><strong>MathDB Frozen Statement (<code>YPoincare_poincare_conjecture.lean</code>)</strong>: <a href="https://github.com/mathdb-lean/problems/blob/26876961225fa83db241aa0d8b96f920cbc1c780/problems/millennium-poincare/YPoincare_poincare_conjecture.lean"><code>mathdb-lean/problems</code></a> (commit <code>26876961225fa83db241aa0d8b96f920cbc1c780</code>).</li>
+  </ol>
+</div>
+</body>
+</html>
